@@ -1,0 +1,65 @@
+\RequirePackage{fix-cm}
+\documentclass{article}
+\usepackage{iclr2025_conference,times}
+\newif\ifcn\cnfalse
+\usepackage{float,microtype}
+\input{shared}
+\usepackage{colortbl}
+\newcommand{\mainmodel}[1]{\textcolor{ink}{\textbf{#1}}}
+\newcommand{\other}[1]{\underline{#1}}
+\newcommand{\SFT}{\mainmodel{SFT2}}
+\newcommand{\lead}[1]{\textbf{#1}\enspace}
+\newcommand{\tighttable}{\small\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.16}}
+\title{ChessLM: Multi-Candidate Supervision and\\Full-Move Scoring for Chess}
+\author{Fudan University \quad Pattern Recognition and Machine Learning Course Project}
+\hypersetup{pdftitle={ChessLM: Multi-Candidate Supervision and Full-Move Scoring for Chess},pdfauthor={}}
+\begin{document}
+\maketitle
+\lhead{\small Fudan University \quad Pattern Recognition and Machine Learning \quad Fall 2026}
+\rhead{\small\textcolor{ink}{ChessLM}}
+\setlength{\parskip}{3pt}
+\setlength{\intextsep}{5pt}
+\setlength{\abovecaptionskip}{3pt}
+\setlength{\belowcaptionskip}{2pt}
+\ifdefined\TeamDraft
+\par\noindent\begingroup\setlength{\fboxsep}{5pt}\colorbox{warm!7}{\parbox{\dimexpr\linewidth-10pt\relax}{\small\color{warm}\textbf{Layout preview.} Table~\ref{tab:main} contains simulated entries and is for layout review only.}}\endgroup
+\fi
+
+\begin{abstract}
+Several chess moves can receive nearly identical engine evaluations, yet an autoregressive language model typically learns from a single response and commits to a move one token at a time. We study how to use candidate moves at both stages. We fine-tune Qwen3.5-2B by sampling one of up to five moves according to their engine scores. At inference, we select the legal move with the highest joint probability. The model trained on the expanded dataset, \SFT{}, scored 75.5\% of the available points in 400 games against SFT1. With \SFT{} weights fixed, full-move scoring increased agreement with the engine's first choice from 43.52\% to 46.38\% on 5,000 test positions. Of the 143 net additional matches, 117 came from moving a different piece and only two from correcting invalid outputs. Full-move scoring thus improves the choice among legal moves even when greedy decoding almost always produces a legal response.
+\end{abstract}
+
+\section{Introduction}
+Chess offers a precise test of decision making under a limited computational budget. The rules specify the legal moves, yet the consequences of a choice may emerge only several moves later. AlphaZero evaluates continuations through search \citep{zero}. Another approach uses search offline to label positions for a model that predicts the engine's choices \citep{ruoss}. We study this setting, giving the model only the board and a short move history during play.
+
+Which moves should we keep as training targets? A player in check may have only one legal reply. Elsewhere, two defenses may be so close that their order depends on the search budget. Keeping only the first move assigns equally confident labels in both cases. Uniform sampling gives even weak replies the same weight. We use the gaps between engine scores to set the sampling probabilities.
+
+A second choice arises at inference. In Figure~\ref{fig:case}, White can move the knight on e5 to seven squares or advance the a3-pawn to just one. The knight moves may collectively carry more probability than the pawn push even when each individual knight move is less likely. Committing to an origin square early can therefore change which piece moves. Both 46.Nd7 and 46.a4 are legal, yet only the knight move allows mate in one. A legality check alone would miss the distinction.
+
+Allie encodes human moves as single tokens \citep{allie}, while DiffuSearch predicts future positions to guide play \citep{diff}. Can we improve move selection while retaining the original vocabulary and predicting only the current move? We treat a complete move as the unit of decision. The engine supplies a few training candidates. At inference, the model scores every legal response without consulting an engine.
+
+We use the name ChessLM for five model configurations and focus on \SFT{}, our largest supervised fine-tuning run. SFT1 and \SFT{} follow the same training schedule for the first 90,000 steps. We continue training \SFT{} on a larger collection of games and puzzles. This family of models lets us ask three questions.
+
+\lead{How should we use engine scores?} We examine first-choice labels, sampling and ranking across text and single-token representations, and measure the effect of ties on evaluation.
+
+\lead{When does full-move scoring help?} With weights and inputs fixed, we distinguish invalid outputs, changes of piece and alternative moves by the same piece.
+
+\lead{Do the gains carry over to games?} We examine training and decoding separately, reverse colors from matched openings, check for training overlap and analyze individual moves.
+
+\clearpage
+\input{en/setup}
+\clearpage
+\input{en/training}
+\clearpage
+\input{en/models}
+\clearpage
+\input{en/results}
+\clearpage
+\input{en/ablations}
+\clearpage
+\input{en/cases}
+\clearpage
+\input{en/discussion}
+\setlength{\bibsep}{2.4pt}
+\bibpage
+\end{document}

@@ -1,8 +1,8 @@
-# ChessLM 中文论文 · 正文大表版
+# ChessLM 中英文论文 · LaTeX
 
 　　正文 8 页，参考文献 1 页。主文档只报告可核对的训练日志、发布方结果与复测。SFT2 是主模型，粗体表示主模型，下划线标识其他组内模型。五个版本及 ChessLM 是本文的组织方式。ZCY-1 和 ZCY-2 暂按 500 万局面和 4.5 万成对排序两项日志编号，仍需与实际评测权重核对。署名待组内确认。
 
-## 编译
+## 中文编译
 
 　　使用安装了 ctex、Fandol、TikZ、natbib 和 fancyhdr 的 TeX Live 和 XeLaTeX、BibTeX。在仓库的 `paper/` 目录中依次运行以下命令。
 
@@ -14,6 +14,25 @@ xelatex -interaction=nonstopmode -halt-on-error main.tex
 ```
 
 　　生成 main.pdf。默认的 main.tex 只使用实测与已发布数据。若需组内讨论版，将上述四条命令中的 main 全部改为 team。两版的大表均位于正文第 5 页。team.tex 的表 3 包含模拟值，仅供讨论。首次编译可能提示缺少引用，完成全部四步后再检查日志。
+
+<a id="english"></a>
+
+## English edition
+
+　　The [English paper](../docs/ChessLM-en.pdf) follows the Chinese edition page for page, with eight pages of text, figures and tables and one page of references. The [English preview](../docs/ChessLM-en-preview-simulated.pdf) includes simulated values in Table 3 on page 5 and is for layout review only. Individual authorship is pending team confirmation.
+
+　　Run these commands from `paper/` with pdfLaTeX and BibTeX. The build uses the bundled ICLR 2025 style, Times, TikZ, microtype, float, colortbl, natbib and hyperref. TeX Live 2025 was used for the published PDFs.
+
+```sh
+pdflatex -no-shell-escape -interaction=nonstopmode -halt-on-error english.tex
+bibtex english
+pdflatex -no-shell-escape -interaction=nonstopmode -halt-on-error english.tex
+pdflatex -no-shell-escape -interaction=nonstopmode -halt-on-error english.tex
+```
+
+　　The output is `english.pdf`. To build the layout preview, replace `english` with `english-team` in all four commands. Keep the full `paper/` tree when editing. [english.tex](english.tex) contains the abstract and introduction. Files in [en/](en/) mirror the Chinese sections. The two editions share [equations](shared.tex), [references](references.bib), the board and figure data. Keep [en/benchmark.tex](en/benchmark.tex) in sync with [benchmark.tex](benchmark.tex). The first branch serves the preview and the second supplies the main paper. The model IDs identify configurations, and formatting does not indicate rank.
+
+　　英文实测版入口为 [english.tex](english.tex)，预览版为 [english-team.tex](english-team.tex)。请保留整个 `paper/` 目录，在该目录中编译。更新数据时同步修改两种语言的表格，复算共用下方脚本。
 
 ## 修改位置
 

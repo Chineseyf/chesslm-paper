@@ -1,0 +1,78 @@
+\begin{table}[H]\centering
+\caption{Five ChessLM configurations (Table~\ref{tab:cfg}) and two external baselines.}\label{tab:main}
+\begingroup
+\fontsize{8.5pt}{9.6pt}\selectfont\setlength{\tabcolsep}{2pt}\renewcommand{\arraystretch}{1.06}
+\newcommand{\group}[1]{\rowcolor{ink!7}\multicolumn{8}{l}{\textcolor{ink}{\bfseries #1}}\\}
+\newcommand{\othercell}[1]{\def\currentcell{#1}\def\missingcell{---}\ifx\currentcell\missingcell ---\else\other{#1}\fi}
+\newcommand{\scores}[8]{#1&#2&#3&\othercell{#4}&\othercell{#5}&\othercell{#6}&\othercell{#7}&\mainmodel{#8}\\}
+\ifdefined\TeamDraft
+\def\renderedrows{\group{A\quad Move selection on static positions (\%)}
+\scores{Top-1 agreement $\uparrow$}{8.20}{31.20}{38.80}{38.74}{34.20}{39.6}{46.38}
+\scores{Top-1 incl. ties $\uparrow$}{8.94}{32.80}{40.00}{39.94}{35.40}{41.20}{48.18}
+\scores{Top-five coverage $\uparrow$}{27.40}{68.20}{78.74}{78.98}{73.00}{77.3}{84.36}
+\scores{Legal before fallback $\uparrow$}{100}{100}{100}{100}{100}{100}{100}
+\scores{Mate in one $\uparrow$}{18.62}{77.65}{86.53}{87.39}{85.67}{95.42}{97.99}
+\group{B\quad Tactical puzzles and multi-move decisions (\%)}
+\scores{Correct first move $\uparrow$}{13.31}{55.24}{62.45}{63.77}{58.71}{66.8}{77.76}
+\scores{Puzzle solved $\uparrow$}{2.84}{36.17}{44.76}{45.60}{40.37}{50.0}{63.13}
+\scores{Solved given correct first move $\uparrow$}{21.32}{65.48}{71.68}{71.51}{68.75}{74.84}{81.19}
+\group{C\quad Game score against single-threaded Stockfish 19 (\%)}
+\scores{1320 (0.2 s/move) $\uparrow$}{6.0}{40.5}{43.0}{42.5}{34.5}{47.0}{73.0}
+\scores{1500 (0.2 s/move) $\uparrow$}{3.0}{23.5}{20.0}{21.5}{15.0}{23.5}{54.5}
+\scores{1600 (0.2 s/move) $\uparrow$}{1.5}{17.0}{15.5}{15.0}{10.5}{19.5}{50.5}
+\scores{1700 (0.2 s/move) $\uparrow$}{1.0}{11.5}{10.5}{11.0}{7.0}{16.0}{45.5}
+\scores{1900 (0.2 s/move) $\uparrow$}{0.5}{5.5}{4.5}{4.0}{3.5}{8.0}{31.5}
+\scores{2100 (0.2 s/move) $\uparrow$}{0.0}{2.5}{1.5}{2.0}{1.0}{4.0}{21.5}
+\scores{1320 (0.1 s/move) $\uparrow$}{8.5}{49.5}{53.0}{52.0}{43.0}{60.00}{84.00}
+\scores{1600 (0.1 s/move) $\uparrow$}{2.5}{22.5}{23.0}{21.5}{15.5}{30.50}{51.50}
+\group{D\quad Inference on one RTX 4090 D and general language ability}
+\scores{Median latency (ms) $\downarrow$}{114.32}{8.32}{35.14}{35.67}{116.38}{114.85}{115.66}
+\scores{95th percentile (ms) $\downarrow$}{132.81}{12.48}{42.58}{43.02}{132.15}{130.76}{131.05}
+\scores{Max. latency (ms) $\downarrow$}{480.71}{46.35}{164.11}{169.30}{492.95}{490.27}{497.84}
+\scores{Peak reserved memory (GiB) $\downarrow$}{13.02}{0.73}{4.16}{4.16}{13.08}{13.08}{13.078}
+\scores{GSM8K (\%) $\uparrow$}{79.2}{---}{---}{---}{70.4}{69.4}{69.2}
+}
+\else
+\def\renderedrows{\group{A\quad Move selection on static positions (\%)}
+\scores{Top-1 agreement $\uparrow$}{---}{---}{38.80}{38.74}{34.20}{39.6}{46.38}
+\scores{Top-1 incl. ties $\uparrow$}{---}{---}{---}{---}{35.40}{---}{48.18}
+\scores{Top-five coverage $\uparrow$}{---}{---}{78.74}{78.98}{73.00}{77.3}{84.36}
+\scores{Legal before fallback $\uparrow$}{---}{---}{---}{---}{100}{100}{100}
+\scores{Mate in one $\uparrow$}{---}{---}{---}{---}{---}{---}{97.99}
+\group{B\quad Tactical puzzles and multi-move decisions (\%)}
+\scores{Correct first move $\uparrow$}{---}{---}{---}{---}{---}{66.8}{77.76}
+\scores{Puzzle solved $\uparrow$}{---}{---}{---}{---}{---}{50.0}{63.13}
+\scores{Solved given correct first move $\uparrow$}{---}{---}{---}{---}{---}{---}{81.19}
+\group{C\quad Game score against single-threaded Stockfish 19 (\%)}
+\scores{1320 (0.2 s/move) $\uparrow$}{---}{---}{---}{---}{---}{47.0}{73.0}
+\scores{1500 (0.2 s/move) $\uparrow$}{---}{---}{---}{---}{---}{23.5}{54.5}
+\scores{1600 (0.2 s/move) $\uparrow$}{---}{---}{---}{---}{---}{---}{---}
+\scores{1700 (0.2 s/move) $\uparrow$}{---}{---}{---}{---}{---}{16.0}{45.5}
+\scores{1900 (0.2 s/move) $\uparrow$}{---}{---}{---}{---}{---}{---}{31.5}
+\scores{2100 (0.2 s/move) $\uparrow$}{---}{---}{---}{---}{---}{---}{21.5}
+\scores{1320 (0.1 s/move) $\uparrow$}{---}{---}{---}{---}{---}{60.00}{84.00}
+\scores{1600 (0.1 s/move) $\uparrow$}{---}{---}{---}{---}{---}{30.50}{51.50}
+\group{D\quad Inference on one RTX 4090 D and general language ability}
+\scores{Median latency (ms) $\downarrow$}{---}{---}{---}{---}{---}{---}{115.66}
+\scores{95th percentile (ms) $\downarrow$}{---}{---}{---}{---}{---}{---}{131.05}
+\scores{Max. latency (ms) $\downarrow$}{---}{---}{---}{---}{---}{---}{497.84}
+\scores{Peak reserved memory (GiB) $\downarrow$}{---}{---}{---}{---}{---}{---}{13.078}
+\scores{GSM8K (\%) $\uparrow$}{79.2}{---}{---}{---}{---}{69.4}{69.2}
+}
+\fi
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr>{\columncolor{teal!7}}r@{}}
+\toprule
+&\multicolumn{2}{c}{Baselines}&\multicolumn{5}{c}{ChessLM}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-8}
+ & Qwen & Maia & \other{C1} & \other{C2} & \other{C3} & \other{C4} & \mainmodel{C5}\\
+Metric & Base & 1900 & \other{ZCY-1} & \other{ZCY-2} & \other{YuFan} & \other{SFT1} & \mainmodel{SFT2}\\
+\midrule
+\renderedrows
+\bottomrule
+\end{tabular*}
+\endgroup
+\par\smallskip
+\begin{minipage}{\linewidth}\footnotesize
+\noindent C1--C2 use the original top-five metric. C3 uses validation data and C4--C5 use test data, precluding cross-set rankings. We use 100 games per level and non-thinking mode for GSM8K. Dashes mark missing or inapplicable results.
+\end{minipage}
+\end{table}

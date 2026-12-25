@@ -1,0 +1,34 @@
+\subsection{Decoding with fixed weights}
+Both decoders use the same \SFT{} weights and prompts. We pair 5,000 positions by 4,824 source games (Table~\ref{tab:paired}). We pair puzzles by item, reporting all 5,004 separately from the 5,000 in the release.
+
+\begin{table}[H]\centering
+\caption{Paired \SFT{} counts and percentages. Differences are full-move minus greedy in percentage points. Intervals reflect evaluation sample variation at fixed weights.}\label{tab:paired}
+\tighttable
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Metric & Greedy & Full-move & Difference [95\% CI]\\\midrule
+Top-1 agreement & 2,176 (43.52)&2,319 (46.38)&$+2.86\ [1.92,3.80]$\\
+Top-five coverage & 4,077 (81.54)&4,218 (84.36)&$+2.82\ [1.94,3.71]$\\
+Top-1 including ties & 2,277 (45.54)&2,409 (48.18)&$+2.64\ [1.69,3.59]$\\
+Legal before fallback & 4,998 (99.96)&5,000 (100.00)&$+0.04\ [0.00,0.10]$\\
+Correct first puzzle move & 3,824 (76.42)&3,891 (77.76)&$+1.34\ [0.80,1.88]$\\
+Puzzle solved & 3,072 (61.39)&3,159 (63.13)&$+1.74\ [1.16,2.32]$\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\lead{Where do the gains come from?} The decoders agree on 3,838 positions. They select different pieces in 1,010 and different moves by the same piece in 150. Two greedy outputs are invalid. In each group we count top-1 matches unique to scoring and subtract those unique to greedy decoding.
+\begin{equation}\label{eq:net}
+\underbrace{(311-194)}_{\text{different origin}}+
+\underbrace{(48-24)}_{\text{same origin}}+
+\underbrace{(2-0)}_{\text{invalid output}}=143 .
+\end{equation}
+Changing the piece accounts for 81.8\% of the net gain. With 99.96\% legal greedy moves, correcting invalid outputs alone could recover at most 0.04 percentage points. Scoring mainly changes the choice among legal moves.
+
+\lead{Multi-move tactics.} Scoring alone solves 154 puzzles and greedy decoding alone solves 67. On the 3,078 puzzles where both start correctly and must move at least twice, they solve 2,381 and 2,345, a net gain of 36 beyond the first move. They find 684 and 683 of 698 mates in one identified by enumeration. Requiring the exact solution throughout gives solve rates of 62.43\% and 60.71\%.
+
+\subsection{Paired games against Stockfish}\label{sec:game}
+\input{en/matchtext}
+
+\subsection{Inference cost per move}
+On one RTX 4090 D, 5,000 synchronized FP32 calls averaged 112.38~ms (median 115.66, 95th percentile 131.05, maximum 497.84). We timed encoding, enumeration, scoring and move return after initialization. All calls met the 15-second limit and matched batched scoring. Peak allocated and reserved memory were 9.145 and 13.078~GiB. We did not test the standard RTX 4090.

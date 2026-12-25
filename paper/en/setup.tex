@@ -1,0 +1,33 @@
+\section{Problem formulation}
+Given a board $b$ and recent move history $h$, the model selects a move $m$ from the legal set $\mathcal L(b)$. We encode the input as a prompt $x=f(b,h)$ and the move as a response $y(m)$ of length $L_m$. An autoregressive model with parameters $\theta$ predicts each token $y_t$ given $x$ and the prefix $y_{<t}$, assigning the response probability
+\begin{equation}\label{eq:joint}
+p_\theta(y(m)\mid x)=\prod_{t=1}^{L_m}p_\theta(y_t\mid x,y_{<t}).
+\end{equation}
+
+Stockfish 19 searches 500,000 nodes per training position and returns up to five principal variations \citep{sf,data}. Their first moves and scores form $\mathcal C(b)=\{(m_i,c_i)\}_{i=1}^{K}$, where $K\leq 5$. Each $c_i$ is a score in centipawns (cp) from the perspective of the side to move, with 100~cp per pawn. During play the model has no access to $\mathcal C(b)$ and can select any move in $\mathcal L(b)$, including moves outside the engine's top five.
+
+\section{Method}
+The two stages of \SFT{} use different sets of moves (Figure~\ref{fig:pipe}). We draw one demonstration from the engine's shortlist per training example. At inference we compare all moves allowed by the rules.
+
+\begin{figure}[H]\centering
+\input{figures/pipeline}
+\caption{We use the engine only for offline labeling. At inference, the model scores each complete move without expanding the opponent's replies.}\label{fig:pipe}
+\end{figure}
+
+\subsection{Constructing and expanding the training set}
+\lead{Sources.} We sample standard rated games and puzzles from Lichess \citep{lichess}. For SFT1, we sampled from June 2024 and October 2026. This first round exhausted all games in those months with a mean player rating of at least 2500. For \SFT{}, we added December 2025 and November 2026 to replenish this band.
+
+\lead{Stratified sampling.} We require a time control of at least three minutes, a normal ending or a timeout, and a rating gap of at most 300. Mean player ratings of 1400, 1800, 2200 and 2500 define five bands with target shares of 5\%, 15\%, 30\%, 30\% and 20\%. To limit opening repetition, we retain each position in the first ten plies with probability 0.3. A ply is one move by either player. We stratify puzzles by difficulty.
+
+\lead{Splitting and deduplication.} We exclude evaluation positions and their source games, then deduplicate by the first four fields of Forsyth--Edwards Notation (FEN), covering piece placement, side to move, castling rights and en passant target. This leaves 23,642,152 game and 3,488,721 puzzle positions (Table~\ref{tab:data}). After filtering out positions with just one legal move and a subset of positions where the outcome is effectively decided, the released dataset contains 26,503,765 records.
+
+\begin{table}[H]\centering
+\caption{Positions before final filtering \citep{data}. Puzzle rating cutoffs are 1200, 1600, 2000 and 2400.}\label{tab:data}
+\tighttable
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Source & Band 1 & Band 2 & Band 3 & Band 4 & Band 5\\\midrule
+Games & 1,291,565 & 3,916,948 & 7,790,010 & 7,307,679 & 3,335,950\\
+Puzzles & 187,974 & 563,065 & 936,357 & 1,121,116 & 680,209\\
+\bottomrule\end{tabular*}
+\end{table}

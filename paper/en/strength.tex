@@ -1,0 +1,15 @@
+\begin{tikzpicture}[x=1pt,y=1pt,every node/.style={font=\footnotesize,inner sep=0.9pt}]
+\foreach \z in {0,20,40,60,80}{
+\draw[grid,line width=.4pt] (23,\z) -- (181,\z);
+\node[anchor=east] at (20,\z) {\z};}
+\foreach \i/\lab in {26/1320,61/1500,101/1700,141/1900,181/2100}
+\node[anchor=north] at (\i,-3){\lab};
+\draw[teal,line width=1.4pt] (26,73)--(61,54.5)--(101,45.5)--(141,31.5)--(181,21.5);
+\foreach \i/\v in {26/73,61/54.5,101/45.5,141/31.5,181/21.5}{\fill[teal] (\i,\v) circle(2pt);}
+\draw[ink,dashed,line width=1pt] (26,47)--(61,23.5)--(101,16);
+\foreach \i/\v in {26/47,61/23.5,101/16}{\fill[ink] (\i-1.7,\v-1.7) rectangle (\i+1.7,\v+1.7);}
+\node[anchor=west,text=teal] at (105,60){\bfseries SFT2};
+\node[anchor=west,text=ink] at (106,11){\underline{SFT1}};
+\node[anchor=west,font=\footnotesize\bfseries] at (0,93){Game score (\%)};
+\node[anchor=east] at (184,93){Stockfish level};
+\end{tikzpicture}

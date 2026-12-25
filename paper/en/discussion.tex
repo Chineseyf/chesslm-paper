@@ -1,0 +1,22 @@
+\section{Related work}
+\subsection{From explicit search to policy learning}
+AlphaZero learns a policy and a value function through self-play and refines its decisions through tree search \citep{zero}. The policy proposes promising moves and the value function evaluates the search frontier. In an early 0.8B experiment from a fixed opening, we used engine evaluations offline to probe search width. Expanding the top eight moves led to six losses in six games. Expanding all moves led to six wins. With the model's own evaluations and one ply of search, even full expansion led to six losses \citep{move}. This small sample suggests that both coverage and evaluation can limit search.
+
+In ChessBench, \citet{ruoss} shift search costs to training by predicting state values, action values or the engine's move. DiffuSearch uses discrete diffusion to predict future states and actions jointly, allowing anticipated positions to guide play \citep{diff}. We use behavioral cloning and score only the current legal moves. Our enumeration spans one ply and leaves the opponent's response implicit.
+
+\subsection{Board state, action representation and supervision}
+Predicting moves from game records requires tracking how moves, captures and castling change the board \citep{state}. Allie represents the board through the move sequence, uses a vocabulary of 1,968 moves and allocates search effort based on human thinking times \citep{allie}. Our 0.8B models also assign one token per move, indexed by origin and move type. The 2B models receive an explicit board and short history. Joint scoring lets them compare complete actions with the original tokenizer.
+
+The prediction target matters even for a shared representation. Maia predicts the moves people of different skill levels actually play \citep{maia}. We retain positions from human games and use engine labels. Predicting a common mistake can improve agreement with people while reducing agreement with the engine. External baselines thus require matched positions and scoring rules.
+
+\subsection{Candidate distributions and sequence-level decisions}
+ChessGPT studies policy learning and language modeling jointly \citep{chessgpt}. We mix chess demonstrations with general responses from the base model and assess specialization on math problems. BOND distills the distribution of the best of several samples into one model \citep{bond}. Our candidates come from a fixed engine search budget, with sampling weights determined by score gaps.
+
+Minimum Bayes risk decoding selects a response by expected utility \citep{daheim}. Chess rules let us enumerate legal actions and compare complete response probabilities. These measure the model's propensity to play each move. Predicting the chance of winning afterward is a separate task.
+
+\section{Conclusion and reflection}
+We studied how to select demonstrations for training and how to compare moves at inference. At fixed \SFT{} weights, full-move scoring improved top-1 agreement by 2.86 percentage points. Choosing a different piece accounted for most of the net gain. On tactical puzzles, the gains persisted beyond the first move. Training volume, learning rate and label construction vary across the available runs. To isolate the effect of score-based sampling, a comparison with first-choice supervision would need to match initialization, example order and training steps.
+
+Using the first four FEN fields, we found none of the 5,000 test positions or 5,004 puzzle starts in the released training set. The independent SFT1 and \SFT{} evaluations share no static positions and only six puzzles, precluding paired comparisons across checkpoints. We therefore compare versions using the results reported under common conditions in the releases.
+
+Converting a material advantage remains difficult. In 86 of its 158 draws against SFT1, \SFT{} finished at least three points ahead in material \citep{release}. A short history cannot fully capture repetitions or progress toward the fifty-move rule. We could add repetition counts and the halfmove clock to the same favorable endgames, then track draws by repetition, stalemates and overall score to test whether more history improves play.

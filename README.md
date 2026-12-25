@@ -2,9 +2,13 @@
 
 　　复旦大学《模式识别与机器学习》课程项目。我们研究 Qwen3.5-2B 如何利用引擎给出的多种候选走法，以及在固定权重时，比较完整合法走法能否改善选棋。引擎用于离线标注和担任评测对手，模型在落子时不调用引擎。
 
-**[阅读中文论文（实测版）](docs/ChessLM.pdf)**　·　[下载整个仓库](https://github.com/Chineseyf/chesslm-paper/archive/refs/heads/main.zip)　·　[LaTeX 源码与复算说明](paper/README.md)　·　[400 盘棋谱](paper/analysis/SFT2.pgn)
+**[中文论文](docs/ChessLM.pdf)**　·　**[English paper](docs/ChessLM-en.pdf)**　·　[下载整个仓库](https://github.com/Chineseyf/chesslm-paper/archive/refs/heads/main.zip)　·　[LaTeX 源码与复算说明](paper/README.md)　·　[400 盘棋谱](paper/analysis/SFT2.pgn)
 
-> [组内排版预览（含模拟数据）](docs/ChessLM-preview-simulated.pdf) 的第 5 页表 3 含人为补入的模拟值，仅供排版讨论。引用结果请使用上方实测版，缺测项在实测版中用横线标出。
+　　**ChessLM: Multi-Candidate Supervision and Full-Move Scoring for Chess** studies how Qwen3.5-2B learns from engine evaluations and selects moves without searching at inference. Both papers use the same recorded and published results. Missing measurements appear as dashes. See the [English source](paper/english.tex), [sections](paper/en/) and [build instructions](paper/README.md#english).
+
+> **仅供排版讨论 · Layout previews only**
+>
+> [中文预览](docs/ChessLM-preview-simulated.pdf) 和 [English preview](docs/ChessLM-en-preview-simulated.pdf) 均在第 5 页表 3 补入模拟值。引用结果请使用上方论文。Both previews contain simulated entries in Table 3. Use the papers above for experimental results.
 
 ## SFT2 配对复测
 
@@ -29,6 +33,8 @@
 | 修改案例、相关工作或文献 | [案例](paper/cases.tex) · [讨论](paper/discussion.tex) · [BibTeX](paper/references.bib) |
 | 检查复算输入 | [整理后的评测记录与脚本](paper/analysis/) |
 
+　　英文稿从 [english.tex](paper/english.tex) 开始，章节与中文稿同名，放在 [en/](paper/en/) 中。更新结果时请同步编辑[中文表 3](paper/benchmark.tex)和[英文表 3](paper/en/benchmark.tex)。两种语言的公式、棋盘和参考文献共用同一份源文件。
+
 　　表 3 的 `TeamDraft` 分支用于预览，`else` 分支用于实测版。补入新的实测值时，请一并记录权重版本、样本范围、解码方式、时间预算和分母。ZCY 两版与实际待测权重的对应关系仍待确认。
 
 ## 本地复算
@@ -41,6 +47,6 @@ python -B paper/analysis/verify.py
 python -B paper/analysis/sft2.py --pgn
 ```
 
-　　在 [paper](paper/) 目录用 XeLaTeX 和 BibTeX 编译 `main.tex` 得到实测版。组内预览入口为 `team.tex`。完整命令、数据来源和复算范围见[说明](paper/README.md)。
+　　在 [paper](paper/) 目录用 XeLaTeX 和 BibTeX 编译 `main.tex` 得到实测版。中文预览入口为 `team.tex`。英文实测版和预览版分别用 pdfLaTeX 和 BibTeX 编译 `english.tex` 和 `english-team.tex`。完整命令、数据来源和复算范围见[说明](paper/README.md)。
 
 　　仓库包含论文、图表源文件、模型发布资料摘录和脱敏评测记录。模型权重、训练语料和原始通用问答未收录。ICLR 样式文件保留原有版权说明，SFT1 归档所附的[许可证](paper/analysis/release/LICENSE)适用于对应材料。

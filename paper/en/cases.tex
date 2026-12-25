@@ -1,0 +1,32 @@
+\subsection{Sensitivity to supervision and evaluation criteria}\label{sec:label}
+\lead{First-choice supervision.} Chess-3 learns from three million first-choice labels. We compare the two checkpoints evaluated on the same 500 validation positions. Agreement rose from 28.8\% at step 15,625 to 34.2\% at step 46,875 (Figure~\ref{fig:train}).
+
+\begin{figure}[H]\centering
+\begin{minipage}[c]{.51\linewidth}\centering\input{en/loss}\end{minipage}\hfill
+\begin{minipage}[c]{.48\linewidth}\small\centering
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+\toprule
+Validation metric & 15,625 & 46,875\\\midrule
+Top-1 agreement & 144 & 171\\
+Top-1 incl. ties & 149 & 177\\
+Maximum incl. ties & 147 & 175\\
+Top-five coverage & 320 & 365\\
+\bottomrule
+\end{tabular*}
+\end{minipage}
+\caption{Mean training loss per 1,000 steps (first and last blocks span steps 13--1,000 and 46,001--46,875) and match counts on the first 500 validation positions at two checkpoints.}\label{fig:train}
+\end{figure}
+
+In validation position 173, White can give check by moving the knight from d6 to e8 or capture on h8 with the rook on d8. Both moves score $+333$~cp. The other moves score $+27$, $-3$ and $-4$~cp. The model chose the second entry, the rook move. Top-1 agreement counts it as an error, yet Equation~\eqref{eq:teacher} assigns each leading move nearly half the mass.
+
+Of the 500 positions, 30 have another candidate tied with the first move and 21 have a candidate that outscores it. Six positions satisfy both conditions. With the final predictions fixed, accepting ties with the first move raises the count from 171 to 177. Accepting all moves tied for the maximum gives 175. On the 5,000 test positions, the corresponding \SFT{} rates are 46.38\%, 48.18\% and 47.88\%. A tie means only that the engine recorded equal scores under the given search budget.
+
+\lead{Pairwise ranking and representation changes.} In the 0.8B logs, the KL divergence from the teacher fell from 0.4385 for Chess-1 to 0.4299 for Chess-2, while top-1 agreement fell by 0.06 percentage points. Increasing the number of positions from engine self-play from 25,000 to 100,000 moved agreement from 38.32\% to 38.34\% \citep{move}. Removing some square features raised agreement to 39.08\% but reduced both top-five coverage and game score. Top-1 agreement alone can overstate the value of a representation change.
+
+\subsection{Case study: Choosing a piece when mate is threatened}
+\begin{figure}[H]\centering
+\input{figures/case}
+\caption{Game 8 of the paired SFT1 evaluation, White's 46th move. We normalize over 12 legal moves and sum by origin. Blue marks the knight and the square it defends on f3. Orange marks the a-pawn.}\label{fig:case}
+\end{figure}
+
+After greedy decoding chose 46.Nd7, Black's rook moved from f6 to f3 with mate. Full-move scoring chose 46.a4, keeping the e5-knight ready to capture the rook on f3. Enumerating Black's replies confirms that 46.a4 prevents every immediate mate, although post-game analysis still gives White $-967$~cp. The totals by origin in Figure~\ref{fig:case} cannot recover the first-token probabilities used by greedy decoding or establish that White can draw.

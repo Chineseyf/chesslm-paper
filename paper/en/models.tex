@@ -1,0 +1,37 @@
+\subsection{Training objectives and optimization}
+\lead{Distribution matching and pairwise ranking.} The 0.8B experiments use the Lichess engine evaluation database. We study two ways to learn from relative move quality. The first minimizes the Kullback--Leibler (KL) divergence between the teacher distribution $q$ and the model distribution $p$ over legal moves. The second forms all 28 pairs among the eight moves with the highest teacher probabilities and learns their relative order. Given model scores $z_i$ and $z_j$, the Bradley--Terry model \citep{bt} assigns the probability that the model prefers move $i$ over move $j$.
+\begin{equation}\label{eq:pair}
+D_{\rm KL}(q\Vert p)=\sum_i q_i\log\frac{q_i}{p_i},\qquad
+P_\theta(i\succ j)=\frac{\exp(z_i)}{\exp(z_i)+\exp(z_j)}.
+\end{equation}
+
+\lead{Supervised fine-tuning on mixed batches.} We update all language model parameters in the 2B models. Each step combines 64 chess examples with 16 general examples. For the latter, the base model generates responses to public instruction, math and dialogue prompts in both thinking and non-thinking modes. \SFT{} uses about 2.21 million such examples. With cross-entropy losses $L_{\rm chess}$ and $L_{\rm general}$, we optimize $L=L_{\rm chess}+0.2L_{\rm general}$. The first-choice run averages the loss over target tokens separately for each task. At step 46,875, its chess and general losses were 0.429410 and 1.071387, giving a combined loss of 0.643687. The \SFT{} release specifies the same loss weights and batch composition but provides no per-batch logs \citep{release}.
+
+\lead{Extending training.} SFT1 and \SFT{} share the first 90,000 steps, covering 5.76 million positions. SFT1 then decays the learning rate linearly to zero over 9,000 steps. \SFT{} resumes from the shared checkpoint on two H200 GPUs, adding data in two stages. The learning rate peaks at $10^{-5}$ and decays linearly from step 375,000 until training ends at step 414,000. The nominal count of $414{,}000\times64=26{,}496{,}000$ positions is 7,765 below the size of the released dataset \citep{old,release}.
+
+\subsection{Scoring complete legal moves}
+Greedy decoding chooses the most likely next token at each step. Once it commits to an origin square, it rules out moves by every other piece. We defer the decision until we have scored each complete legal response. We sum the token log probabilities in Equation~\eqref{eq:joint}, including the end-of-response token, without normalizing by length.
+\scoremath
+\begin{center}\begin{minipage}{.99\linewidth}\small
+\hrule\smallskip
+\textbf{Algorithm 1}\quad Full-move scoring with a shared prompt cache\par\smallskip\hrule\smallskip
+\textbf{1}\quad Encode $x=f(b,h)$ once. Cache the prefix state and the first-token distribution.\\
+\textbf{2}\quad Enumerate $\mathcal L(b)$. Encode each move with its end token and reuse the cache across batches.\\
+\textbf{3}\quad Mask padding and sum conditional log probabilities over response tokens to obtain $s(m\mid x)$.\\
+\textbf{4}\quad Return the legal move $\widehat m$ with the highest score.\par\smallskip\hrule
+\end{minipage}\end{center}
+
+\subsection{Model configurations}
+\begin{table}[H]\centering
+\caption{ChessLM configurations. ZCY labels follow the training logs pending checkpoint confirmation. Bold marks the main model and underlining marks the other team models, irrespective of rank.}\label{tab:cfg}
+\tighttable
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llllll@{}}
+\toprule ID & Model & Size & Encoding & Supervision & Chess data\\\midrule
+\other{Chess-1}&\other{ZCY-1}&0.8B&One token&Soft targets&5M positions\\
+\other{Chess-2}&\other{ZCY-2}&0.8B&One token&Pairwise ranking&45K ranking examples\\
+\other{Chess-3}&\other{YuFan}&2B&Text&First choice&3M positions\\
+\other{Chess-4}&\other{SFT1}&2B&Text&Score-based sampling&$\sim$6.34M positions\\
+\mainmodel{Chess-5}&\SFT&\mainmodel{2B}&\mainmodel{Text}&\mainmodel{Score-based sampling}&\mainmodel{$\sim$26.5M positions}\\
+\bottomrule\end{tabular*}
+\end{table}
+Chess-1 and Chess-2 probe ranking, Chess-3 tests first-choice labels, and Chess-4 and Chess-5 share a training prefix. Since scale and supervision vary, we isolate decoding by holding the checkpoint fixed.

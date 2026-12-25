@@ -1,0 +1,21 @@
+\subsection{Representing moves}
+\lead{One token per move.} The 0.8B models sum embeddings for the piece, attacks, defenses, pins and mobility on each square. The input comprises 64 squares, eight global tokens and two readout positions. Each origin $s\in\{0,\ldots,63\}$ has 73 move types in the encoding, covering 56 direction and distance combinations, eight knight moves and nine underpromotions. With type $d\in\{0,\ldots,72\}$, the action index is $a=73s+d$. The model scores all 4,672 slots, masks illegal actions and selects a move directly \citep{move}.
+
+\lead{Moves as text.} The 2B models retain the Qwen3.5 tokenizer \citep{qwen}. The prompt lists the 64 squares from a8 to h1, followed by the side to move, castling rights, a legal en passant target if available, and up to eight recent plies. The response specifies the origin, destination and, where relevant, promotion piece, as in \uci{e2 e4} or \uci{e7 e8 q}. This format lets us use the same text interface for chess and general instructions. It also requires the model to represent a single action across several tokens.
+
+\subsection{Constructing targets from engine evaluations}
+\lead{First-choice labels and score-based sampling.} The first-choice model always learns the first listed move $m_1$. To retain close alternatives, we map centipawn scores to values $v(c)$ on a 0--100 scale. Temperature $T$ controls the concentration of the distribution. Let $v_\star=\max_j v(c_j)$. We sample candidate $i$ with probability $q_i$, using $T=2$ percentage points for \SFT{} \citep{data}.
+\labelmath
+
+The slope of $v$ peaks near an even position. Consider two hypothetical positions with two moves separated by 50~cp. At 50 and 0~cp, the better move is drawn with probability 90.84\%. At 850 and 800~cp, that probability falls to 59.92\%. The same small gap matters less when one side has a large advantage.
+
+\begin{figure}[H]\centering
+\input{figures/labels}
+\caption{Mean $\max_i q_i$ by gap between the two highest scores. We sampled every 1,000th row of the released dataset starting at row 500, yielding 26,504 positions.}\label{fig:mass}
+\end{figure}
+
+Let $I$ be an index drawn from $q$, and let $y^{(i)}$ denote the response encoding candidate $i$. Averaging over the choice of demonstration yields the following expected negative log-likelihood for a given position.
+\teachloss
+Equation~\eqref{eq:loss} holds in expectation. Each presentation of a position supplies just one target. In the sample in Figure~\ref{fig:mass}, the first move in the list receives 62.86\% of the probability mass on average. Holding the scores fixed and changing $T$ to 1 or 4 gives 71.98\% or 53.81\%, respectively. This calculation measures the sensitivity of the labels to temperature without retraining the model.
+
+\lead{List order and score order.} The first listed move need not have the highest stored score. First-choice labels follow list order, while Equation~\eqref{eq:teacher} uses scores and gives equal weight to tied moves regardless of their order. Section~\ref{sec:label} compares three evaluation criteria to quantify the effect.
