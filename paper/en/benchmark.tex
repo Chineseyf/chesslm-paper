@@ -34,17 +34,17 @@
 }
 \else
 \def\renderedrows{\group{A\quad Move selection on static positions (\%)}
-\scores{Top-1 agreement $\uparrow$}{---}{---}{38.80}{38.74}{34.20}{39.6}{46.38}
-\scores{Top-1 incl. ties $\uparrow$}{---}{---}{---}{---}{35.40}{---}{48.18}
-\scores{Top-five coverage $\uparrow$}{---}{---}{78.74}{78.98}{73.00}{77.3}{84.36}
-\scores{Legal before fallback $\uparrow$}{---}{---}{---}{---}{100}{100}{100}
+\scores{Top-1 agreement $\uparrow$}{8.62}{---}{38.80}{38.74}{34.20}{39.6}{46.38}
+\scores{Top-1 incl. ties $\uparrow$}{9.50}{---}{---}{---}{35.40}{---}{48.18}
+\scores{Top-five coverage $\uparrow$}{26.72}{---}{78.74}{78.98}{73.00}{77.3}{84.36}
+\scores{Legal before fallback $\uparrow$}{100}{---}{---}{---}{100}{100}{100}
 \scores{Mate in one $\uparrow$}{---}{---}{---}{---}{---}{---}{97.99}
 \group{B\quad Tactical puzzles and multi-move decisions (\%)}
-\scores{Correct first move $\uparrow$}{---}{---}{---}{---}{---}{66.8}{77.76}
-\scores{Puzzle solved $\uparrow$}{---}{---}{---}{---}{---}{50.0}{63.13}
-\scores{Solved given correct first move $\uparrow$}{---}{---}{---}{---}{---}{---}{81.19}
+\scores{Correct first move $\uparrow$}{8.79}{---}{---}{---}{---}{66.8}{77.76}
+\scores{Puzzle solved $\uparrow$}{1.50}{---}{---}{---}{---}{50.0}{63.13}
+\scores{Solved given correct first move $\uparrow$}{17.06}{---}{---}{---}{---}{---}{81.19}
 \group{C\quad Game score against single-threaded Stockfish 19 (\%)}
-\scores{1320 (0.2 s/move) $\uparrow$}{---}{---}{---}{---}{---}{47.0}{73.0}
+\scores{1320 (0.2 s/move) $\uparrow$}{3.0$^\dagger$}{---}{---}{---}{---}{47.0}{73.0}
 \scores{1500 (0.2 s/move) $\uparrow$}{---}{---}{---}{---}{---}{23.5}{54.5}
 \scores{1600 (0.2 s/move) $\uparrow$}{---}{---}{---}{---}{---}{---}{---}
 \scores{1700 (0.2 s/move) $\uparrow$}{---}{---}{---}{---}{---}{16.0}{45.5}
@@ -73,6 +73,6 @@ Metric & Base & 1900 & \other{ZCY-1} & \other{ZCY-2} & \other{YuFan} & \other{SF
 \endgroup
 \par\smallskip
 \begin{minipage}{\linewidth}\footnotesize
-\noindent C1--C2 use the original top-five metric. C3 uses validation data and C4--C5 use test data, precluding cross-set rankings. We use 100 games per level and non-thinking mode for GSM8K. Dashes mark missing or inapplicable results.
+\noindent C1--C2 use the original top-five metric. C3 uses validation data and Qwen Base, C4--C5 use test data, precluding cross-set rankings. We use 100 games per level ($^\dagger$Qwen Base played Stockfish 17.1) and non-thinking mode for GSM8K. Dashes mark missing or inapplicable results.
 \end{minipage}
 \end{table}
