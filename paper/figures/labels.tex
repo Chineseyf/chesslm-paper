@@ -1,0 +1,12 @@
+\begin{tikzpicture}[x=1pt,y=1pt,every node/.style={font=\small\sffamily,inner sep=0pt}]
+\node[anchor=west,text=ink] at (0,119) {\bi{分差（厘兵）}{Gap (cp)}};
+\node[anchor=west,text=ink] at (75,119) {\bi{最高分单着的平均抽样概率}{Mean sampling probability of a top-scoring move}};
+\node[anchor=east,text=ink] at (387,119) {\bi{局面数}{Positions}};
+\foreach \k in {0,25,50,75,100}{\draw[grid] (75+2.26*\k,5)--(75+2.26*\k,108);
+\node[anchor=north,text=ink!85] at (75+2.26*\k,1) {\footnotesize \k\%};}
+\foreach \y/\gap/\value/\n in {99/0/27.76/{1,340},82/{1--10}/33.52/{6,551},65/{11--25}/46.06/{4,105},48/{26--50}/60.98/{3,289},31/{51--100}/78.16/{2,831},14/{$>100$}/96.18/{8,388}}{
+\node[anchor=west] at (2,\y) {\gap};
+\fill[teal] (75,\y-4.3) rectangle (75+2.26*\value,\y+4.3);
+\node[anchor=west] at (79+2.26*\value,\y) {\value\%};
+\node[anchor=east] at (386,\y) {\n};}
+\end{tikzpicture}

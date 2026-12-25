@@ -1,0 +1,68 @@
+\documentclass{article}
+\usepackage{iclr2025_conference,times}
+\usepackage[UTF8,scheme=plain,fontset=fandol,heading=false]{ctex}
+\usepackage{indentfirst}
+\newif\ifcn\cntrue
+\input{shared}
+\usepackage{float,colortbl}
+\renewcommand{\sc}{\upshape\bfseries}
+\renewcommand{\figurename}{图}
+\renewcommand{\tablename}{表}
+\renewcommand{\refname}{参考文献}
+\newcommand{\mainmodel}[1]{\textcolor{ink}{\textbf{#1}}}
+\newcommand{\other}[1]{\underline{#1}}
+\newcommand{\SFT}{\mainmodel{SFT2}}
+\newcommand{\lead}[1]{\textbf{#1}\enspace}
+\newcommand{\tighttable}{\small\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.16}}
+\title{\upshape\bfseries ChessLM\\[3pt]\large 基于多候选监督与整步评分的国际象棋决策}
+\author{复旦大学\quad 模式识别与机器学习\quad 课程项目组}
+\hypersetup{pdftitle={ChessLM：基于多候选监督与整步评分的国际象棋决策},pdfauthor={}}
+\begin{document}
+\maketitle
+\lhead{\small 复旦大学\quad 模式识别与机器学习\quad 2026 秋}
+\rhead{\small\textcolor{ink}{ChessLM\quad 中文讨论稿}}
+\setlength{\parindent}{2\ccwd}
+\setlength{\parskip}{4pt}
+\setlength{\intextsep}{9pt}
+\setlength{\abovecaptionskip}{5pt}
+\setlength{\belowcaptionskip}{4pt}
+\ifdefined\TeamDraft
+\par\noindent\begingroup\setlength{\fboxsep}{5pt}\colorbox{warm!7}{\parbox{\dimexpr\linewidth-10pt\relax}{\small\color{warm}\hspace*{2\ccwd}\textbf{组内讨论稿}\quad 表~\ref{tab:main} 含为预览而补入的模拟值，整张表仅供讨论，不作为实验结论的依据。}}\endgroup
+\fi
+\begin{center}\large\bfseries 摘要\end{center}
+\begin{quote}\noindent\hspace*{2\ccwd}国际象棋中，多着棋可能具有相近的引擎评分，而自回归语言模型通常只学习一条回答，并逐个符号生成走法。本文研究如何在训练与推理两个阶段利用候选走法。我们以 Qwen3.5-2B 为基座，按引擎分值从至多五着棋中抽取训练目标，推理时在全部合法走法中选择联合概率最高的一着。扩训模型 \SFT{} 与 SFT1 直接对弈 400 盘，得分率为 75.5\%。固定 \SFT{} 权重后，整步评分在 5,000 个测试局面上将引擎首选一致率从 43.52\% 提高至 46.38\%。净增的 143 次命中中，117 次来自改变起点，只有 2 次来自无效生成。结果表明，比较完整走法的主要收益来自重新选择行棋的棋子。\end{quote}
+
+\section{引言}
+国际象棋为研究有限计算预算下的决策提供了一个可精确检验的环境。给定棋盘，规则可以列出当前全部合法走法，一着棋的优劣却往往取决于数步后的局面。以 AlphaZero 为代表的系统通过搜索评估后续变化 \citep{zero}。另一条路线在训练阶段利用搜索引擎标注大量局面，使模型在落子时直接预测引擎的选择 \citep{ruoss}。本文研究后一种设定，要求模型在对局时仅依据棋盘和近期历史作出决策。
+
+将引擎的判断转化为语言模型的监督信号，首先需要决定应当保留哪些走法。面对一着将军，行棋方可能只有一种应对。面对两种近似等价的防守，候选次序却可能随搜索预算而变化。若一律保留列表首项，这两类局面将产生同样确定的标签。若等概率保留全部候选，明显较弱的应对也会频繁进入训练集。我们据此研究如何用候选间的分差调节训练目标的集中程度。
+
+推理阶段存在另一种信息损失。以图~\ref{fig:case} 的实战局面为例，白方既可以移动 e5 的马，也可以推进 a3 的兵。跳马有七种合法落点，走兵只有一种。如果先确定起点，模型可能因多种马步合计概率较高而选择跳马，尽管其中任何一着的概率都低于走兵。两种选择均符合规则，战术后果却截然不同。仅检查生成是否合法，很难发现这类错误。
+
+现有工作从几个不同方向处理长程决策。Allie 将人类棋手走出的完整动作编码为单个符号 \citep{allie}，DiffuSearch 则利用未来局面辅助当前落子 \citep{diff}。这引出一个更具体的问题。若保留通用语言模型的词表，既不增加动作符号，也不额外预测未来局面，仅改变训练示范的构造方式与推理时比较候选的粒度，能够在多大程度上改善模型的选着？
+
+基于上述观察，我们将一着棋视为训练和推理的共同决策单位。训练时，引擎提供一个稀疏的候选分布。推理时，规则程序给出所有合法走法，模型在读完整条回答后确定落子。两阶段使用不同的候选集合，从而避免在实战中调用引擎。本文将五种配置统称为 ChessLM，以扩展监督微调模型 \SFT{} 为研究对象，围绕以下三点展开。
+
+\lead{候选监督。}我们分别在文本和单符号表示下考察固定首选、分值抽样与成对排序的差异，并量化引擎分值相同但列表次序不同给评测带来的影响。
+
+\lead{整步决策。}我们固定模型权重与输入，将逐符号生成和整步评分之间的差异分解为无效输出、改变起点以及起点不变时的走法调整，区分合法性与决策质量的贡献。
+
+\lead{实战检验。}我们分别考察扩大训练规模和改变解码方式对实战得分的影响，并通过换色对局、开局重合检查和逐着复盘，界定从静态预测推广到完整对局的条件。
+
+\clearpage
+\input{setup}
+\clearpage
+\input{training}
+\clearpage
+\input{models}
+\clearpage
+\input{results}
+\clearpage
+\input{ablations}
+\clearpage
+\input{cases}
+\clearpage
+\input{discussion}
+\setlength{\bibsep}{2.4pt}
+\bibpage
+\end{document}

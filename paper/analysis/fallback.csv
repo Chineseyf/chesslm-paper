@@ -1,0 +1,6 @@
+round,pair,ply,reason,score_move
+221,O28-1600-B,68,illegal,f2h2
+253,O46-1600-B,52,illegal,e8g8
+275,O32-1600-W,101,illegal,e3e4
+275,O32-1600-W,103,illegal,e4e5
+397,O17-1600-B,60,unparseable,c6e8

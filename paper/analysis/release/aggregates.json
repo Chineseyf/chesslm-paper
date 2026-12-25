@@ -1,0 +1,122 @@
+{
+  "training": {
+    "chess_per_step": 64,
+    "general_per_step": 16,
+    "general_loss_weight": 0.2,
+    "shared_steps": 90000,
+    "sft1_steps": 99000,
+    "sft1_positions_approx": 6340000,
+    "sft2_decay_start": 375000,
+    "sft2_steps": 414000,
+    "pre_filter_games": [
+      1291565,
+      3916948,
+      7790010,
+      7307679,
+      3335950
+    ],
+    "pre_filter_puzzles": [
+      187974,
+      563065,
+      936357,
+      1121116,
+      680209
+    ],
+    "chess_train": 26503765,
+    "general_train_published": 1760742,
+    "general_extra_unpublished": 448172
+  },
+  "test_positions": {
+    "test_rows": 10000,
+    "reported_prefix": 5000,
+    "fields_pct": [
+      "top1",
+      "top5",
+      "legal"
+    ],
+    "sft1": {
+      "score": [
+        39.6,
+        77.3,
+        100
+      ],
+      "generate": [
+        36.2,
+        74.1,
+        99.6
+      ]
+    },
+    "sft2": {
+      "score": [
+        46.4,
+        84.3,
+        100
+      ],
+      "generate": [
+        43.5,
+        81.5,
+        99.96
+      ]
+    }
+  },
+  "direct_score": {
+    "sft2_vs_sft1_WDL": [
+      223,
+      158,
+      19
+    ],
+    "draws_sft2_material_advantage_gte_3": 86
+  },
+  "sf19_score_0.2s_WDL": {
+    "1320": {
+      "sft1": [
+        32,
+        30,
+        38
+      ],
+      "sft2": [
+        61,
+        24,
+        15
+      ]
+    },
+    "1500": {
+      "sft1": [
+        10,
+        27,
+        63
+      ],
+      "sft2": [
+        39,
+        31,
+        30
+      ]
+    },
+    "1700": {
+      "sft1": [
+        3,
+        26,
+        71
+      ],
+      "sft2": [
+        25,
+        41,
+        34
+      ]
+    },
+    "1900": {
+      "sft2": [
+        19,
+        25,
+        56
+      ]
+    },
+    "2100": {
+      "sft2": [
+        7,
+        29,
+        64
+      ]
+    }
+  }
+}

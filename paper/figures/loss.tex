@@ -1,0 +1,13 @@
+\begin{tikzpicture}[x=1pt,y=1pt,every node/.style={inner sep=0.8pt,font=\footnotesize}]
+\foreach \v in {0.4,0.6,0.8,1.0}{
+\draw[grid,line width=.35pt] (19,{(\v-.35)*108})--(181,{(\v-.35)*108});
+\node[anchor=east] at (17,{(\v-.35)*108}){\v};}
+\foreach \n in {0,10,20,30,40}{\node[anchor=north] at ({19+\n*3.45},-1){\n};}
+\node[anchor=west] at (4,94){\textbf{平均损失}};
+\node[anchor=east] at (182,94){训练步数（千步）};
+\begin{scope}[shift={(19pt,0pt)},x=3.45pt,y=108pt]
+\input{figures/coordinates}
+\end{scope}
+\node[anchor=west,text=ink] at (104,48){混合损失};
+\node[anchor=west,text=teal] at (104,20){棋局损失};
+\end{tikzpicture}

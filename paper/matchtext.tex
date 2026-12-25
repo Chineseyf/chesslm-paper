@@ -1,0 +1,16 @@
+两个版本各在 50 个开局换色对阵 Stockfish 19，每步 0.1 秒，各 400 盘。生成失败时回退至评分，SFT1 为 92/10,589 次，\SFT{} 为 5/9,411 次，涉及 1600 档的 4 盘。\SFT{} 生成组 83 胜 64 和 53 负，评分组 112 胜 47 和 41 负。排除 37 个与训练库棋盘重合的开局后，余下 13 个开局的得分率差为 10.58 个百分点，95\% 区间为 $[-0.96,22.12]$。
+
+\begin{table}[H]\centering
+\caption{固定权重的换色复测。每档每种策略 100 盘。生成含回退，差值为评分减生成。}\label{tab:sft1}
+\tighttable
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrr@{}}
+\toprule
+模型 & 档位 & 生成得分率 & 评分得分率 & 差值及 95\% 区间（百分点）\\\midrule
+\other{SFT1} & 1320 & \other{32.50\%} & \other{60.00\%} & \other{$+27.50\ [16.50,38.00]$}\\
+\other{SFT1} & 1600 & \other{8.50\%} & \other{30.50\%} & \other{$+22.00\ [12.50,31.50]$}\\
+\other{SFT1} & 两档合并 & \other{20.50\%} & \other{45.25\%} & \other{$+24.75\ [17.50,32.25]$}\\
+\SFT & \mainmodel{1320} & \mainmodel{76.00\%} & \mainmodel{84.00\%} & \mainmodel{\boldmath$+8.00\ [-0.50,16.50]$}\\
+\SFT & \mainmodel{1600} & \mainmodel{39.00\%} & \mainmodel{51.50\%} & \mainmodel{\boldmath$+12.50\ [2.00,23.00]$}\\
+\SFT & \mainmodel{两档合并} & \mainmodel{57.50\%} & \mainmodel{67.75\%} & \mainmodel{\boldmath$+10.25\ [4.00,16.75]$}\\
+\bottomrule\end{tabular*}
+\end{table}

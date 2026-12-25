@@ -1,0 +1,37 @@
+% The conference style and bibliography style are unmodified.
+\usepackage{amsmath,amssymb,graphicx,booktabs,array}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\definecolor{ink}{HTML}{193652}
+\definecolor{teal}{HTML}{08746C}
+\definecolor{warm}{HTML}{B05424}
+\definecolor{grid}{HTML}{CDD9DE}
+\usepackage[unicode,colorlinks=true,linkcolor=ink,citecolor=teal,urlcolor=teal]{hyperref}
+\usepackage{url}
+\newcommand{\bi}[2]{\ifcn#1\else#2\fi}
+\newcommand{\uci}[1]{\texttt{#1}}
+\newcommand{\END}{\texttt{<\string|im\_end\string|>}}
+\newcommand{\headrow}[1]{{\bfseries #1}}
+\newcommand{\courseheader}{\lhead{Fudan University \quad $\cdot$ \quad Pattern Recognition and Machine Learning \quad $\cdot$ \quad Fall 2026}}
+\newcommand{\bibpage}{\clearpage\bibliographystyle{iclr2025_conference}\bibliography{references}}
+\iclrfinalcopy
+\raggedbottom
+\setlength{\emergencystretch}{1.2em}
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.10}
+\newcommand{\labelmath}{%
+\begin{equation}\label{eq:teacher}
+ v(c)=\frac{100}{1+\exp(-0.00368208\,c)}, \qquad
+ q_i=\frac{\exp\big((v(c_i)-v_\star)/T\big)}
+ {\sum_{j=1}^{K}\exp\big((v(c_j)-v_\star)/T\big)} .
+\end{equation}}
+\newcommand{\scoremath}{%
+\begin{equation}\label{eq:decode}
+ s(m\mid x)=\sum_{t=1}^{L_m}\log p_\theta(y_t\mid x,y_{<t}),
+ \qquad \widehat m=\arg\max_{m\in\mathcal{L}(b)} s(m\mid x).
+\end{equation}}
+\newcommand{\teachloss}{%
+\begin{equation}\label{eq:loss}
+ \mathbb E_{I\sim q}\!\left[-\log p_\theta(y^{(I)}\mid x)\right]
+ =-\sum_{i=1}^{K}q_i\log p_\theta(y^{(i)}\mid x).
+\end{equation}}

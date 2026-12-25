@@ -1,0 +1,31 @@
+\begingroup
+\setlength{\intextsep}{3pt}
+\setlength{\abovecaptionskip}{3pt}
+\setlength{\belowcaptionskip}{2pt}
+\setlength{\parskip}{2pt}
+\section{实验与分析}
+\subsection{实验设置}
+我们在 5,000 个局面上检查首项一致与前五覆盖，在 5,004 道战术题中接受标准解或立即将死，无效生成计错。胜、和、负计 1、0.5、0 分。95\% 区间按来源对局、题目或开局配对重抽十万次，种子为 20261225。
+\subsection{扩展训练后的预测与实战表现}
+\input{benchmark}
+据发布记录 \citep{old,release}，SFT1 与 \SFT{} 的首项一致率为 39.6\% 和 46.4\%，整题解出率为 50.0\% 和 63.2\%。直接对弈 400 盘，\SFT{} 取得 223 胜、158 和、19 负，胜率 55.75\%，得分率 75.50\%。
+\begin{figure}[H]\centering
+\resizebox{.91\linewidth}{!}{\begin{minipage}{\linewidth}
+\begin{minipage}[c]{.51\linewidth}\centering\input{figures/strength}\end{minipage}\hfill
+\begin{minipage}[c]{.47\linewidth}\centering\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+\toprule
+档位&\other{SFT1}&\SFT\\\midrule
+1320&\other{32/30/38}&\mainmodel{61/24/15}\\
+1500&\other{10/27/63}&\mainmodel{39/31/30}\\
+1700&\other{3/26/71}&\mainmodel{25/41/34}\\
+1900&---&\mainmodel{19/25/56}\\
+2100&---&\mainmodel{7/29/64}\\
+\bottomrule
+\end{tabular*}\end{minipage}
+\end{minipage}}
+\caption{每步 0.2 秒时的得分率与胜／和／负局数。各档每模型 100 盘，换色对弈。}\label{fig:sf}
+\end{figure}
+
+在 1320、1500 和 1700 档，\SFT{} 的得分率分别提高 26.0、31.0 和 29.5 个百分点（图~\ref{fig:sf}）。GSM8K 非思考模式的准确率较原版低 10.0 个百分点。
+\endgroup

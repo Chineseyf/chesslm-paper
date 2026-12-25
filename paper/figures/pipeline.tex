@@ -1,0 +1,14 @@
+\begin{tikzpicture}[x=1pt,y=1pt,>=Stealth,every node/.style={font=\small\sffamily,inner sep=1pt},edge/.style={draw=ink!80,->,line width=.65pt}]
+\path[fill=teal!6] (0,66) rectangle (389,125);
+\path[fill=ink!5] (0,0) rectangle (389,59);
+\foreach \y/\col in {66/teal,0/ink}{\fill[\col] (0,\y) rectangle (2,\y+59);}
+\node[anchor=west,text=teal,font=\bfseries\small\sffamily] at (9,114) {\bi{训练\quad 引擎给出候选与分值}{Training\quad The engine supplies moves and scores}};
+\node[anchor=west,text=ink,font=\bfseries\small\sffamily] at (9,48) {\bi{对局\quad 规则给出合法集合，模型负责排序}{Play\quad Rules define the candidates. The model ranks them.}};
+\foreach \y in {85,19}{\draw[edge] (97,\y) -- (128,\y);\draw[edge] (251,\y) -- (282,\y);}
+\node[align=center] at (51,85) {\bi{对局与战术题}{Games and puzzles}\\\bi{去重并留出评测集}{Split and deduplicate}};
+\node[align=center] at (190,85) {Stockfish 19\\\bi{至多五着，按分值抽一着}{Sample one of up to five}};
+\node[align=center] at (334,85) {\bi{局面与目标文本}{Prompt and target}\\\bi{更新全部语言参数}{Tune all LM weights}};
+\node[align=center] at (51,19) {\bi{当前局面}{Current position}\\\bi{最近八个半回合}{Up to eight plies}};
+\node[align=center] at (190,19) {\bi{共享一次提示计算}{Encode the prompt once}\\\bi{批量计算全部合法续写}{Score every legal reply}};
+\node[align=center] at (334,19) {\bi{选总分最高的一着}{Choose the maximum}\\\bi{返回合法走法}{Return a legal move}};
+\end{tikzpicture}
