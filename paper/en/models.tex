@@ -21,12 +21,12 @@ Greedy decoding chooses the most likely next token at each step. Once it commits
 \textbf{4}\quad Return the legal move $\widehat m$ with the highest score.\par\smallskip\hrule
 \end{minipage}\end{center}
 
-\subsection{Lightweight extensions: rule safety and shallow search}\label{sec:sys2method}
-Single-pass intuition excels at pattern recognition but lacks explicit lookahead for tactical oversights and endgame draws. We layer two lightweight extensions on top of frozen \SFT{} weights.
+\subsection{Rule filtering and shallow search}\label{sec:sys2method}
+Single-pass policies lack explicit lookahead and still miss immediate tactics or endgame draws. We evaluate two lightweight extensions on top of frozen \SFT{} weights.
 
-\lead{Stage 1: Zero-cost rule-safety harness.} On top of the full-move ranking, we apply deterministic one-ply checks without extra neural forward passes: (1) immediately play any mate in one; (2) filter moves that allow opponent mate in one; and (3) when ahead by at least three material points, avoid moves that trigger immediate threefold repetition or stalemate.
+\lead{One-ply rule filtering.} On top of the full-move ranking, deterministic checks play any mate in one, filter moves that allow opponent mate in one, and avoid immediate repetition or stalemate when ahead by at least three material points. This adds no neural forward passes.
 
-\lead{Stage 2: Frozen-backbone value head and shallow search.} To test whether \SFT{}'s internal representations support structured System~2 search, we freeze all \SFT{} parameters and train a two-layer MLP value head on last-layer, last-token hidden states from 100,000 training positions to predict side-to-move win probability $\hat v(b)\in[0,1]$. Combining policy prior $p_\theta$ with $\hat v$, we evaluate two shallow search schemes: (a) batched 2-ply Alpha-Beta expanding the top $k_1=5$ root moves and top $k_2=3$ replies, and (b) PUCT Monte Carlo tree search (MCTS-$N$) guided by $p_\theta$ and leaf evaluations $\hat v$ over $N$ node expansions.
+\lead{Frozen-backbone value head and shallow search.} We freeze all \SFT{} parameters and train a two-layer MLP value head on last-layer, last-token hidden states from 100,000 training positions to predict side-to-move win probability $\hat v(b)\in[0,1]$. Combining policy prior $p_\theta$ with $\hat v$, we test two shallow search schemes: batched 2-ply Alpha-Beta expanding the top $k_1=5$ root moves and top $k_2=3$ replies, and PUCT Monte Carlo tree search guided by $p_\theta$ and leaf evaluations $\hat v$ over $N$ expansions.
 
 \subsection{Model configurations}
 \begin{table}[H]\centering
