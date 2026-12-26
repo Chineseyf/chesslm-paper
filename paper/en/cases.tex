@@ -42,7 +42,7 @@ Single-pass intuition still leaves long-horizon gaps: in 86 of its 158 draws aga
 
 \begin{table}[H]\centering
 \caption{Two-stage extensions over frozen \SFT{} weights. Engine matches are 100 reversed-color games against Stockfish 17.1; hard puzzles are the 1,000 most difficult items in the release.}\label{tab:sys2}
-\tighttable
+\footnotesize\setlength{\tabcolsep}{1.5pt}\renewcommand{\arraystretch}{1.14}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
 \toprule
 Inference policy & Latency & vs.\ 0-ply & 1900 (0.1s) & 1700 (0.2s) & 1900 (0.2s) & 2100 (0.2s) & Hard puz.\\\midrule

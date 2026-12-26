@@ -37,13 +37,13 @@ To test the cost-effectiveness of fast intuition plus a minimal harness against 
 
 \begin{table}[H]\centering
 \caption{Objective move quality on 5,000 test positions for \SFT{} (full-move scoring) vs.\ CoT baselines. Parentheses show strictly paired \SFT{} scores on each baseline's non-truncated legal subset.}\label{tab:cot}
-\tighttable
+\footnotesize\setlength{\tabcolsep}{2.5pt}\renewcommand{\arraystretch}{1.14}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
 \toprule
-Model & Trunc. & Med. lat. & Rtok & Mean $\Delta v$ (pp) $\downarrow$ & Blunder $\downarrow$ & Bal. ACPL $\downarrow$\\\midrule
-\SFT{} (all, $n=5{,}000$) & \mainmodel{0.00\%} & \mainmodel{0.12 s} & \mainmodel{0} & \mainmodel{3.25} & \mainmodel{8.76\%} & \mainmodel{46.7}\\
-DeepSeek-V4-Flash ($n=2{,}809$) & 43.82\% & 83.0 s & 17,533 & 5.28 (2.83) & 15.09\% (7.33\%) & 82.2 (42.6)\\
-DeepSeek-V4-Pro ($n=3{,}588$) & 28.02\% & 142.5 s & 14,019 & 8.28 (2.80) & 24.61\% (6.97\%) & 121.4 (39.6)\\
+Model & Trunc. & Latency & Rtok & $\Delta v$ (pp) $\downarrow$ & Blunder $\downarrow$ & Bal. ACPL $\downarrow$\\\midrule
+\SFT{} ($n=5{,}000$) & \mainmodel{0.00\%} & \mainmodel{0.12 s} & \mainmodel{0} & \mainmodel{3.25} & \mainmodel{8.76\%} & \mainmodel{46.7}\\
+DS-V4-Flash ($n=2{,}809$) & 43.82\% & 83.0 s & 17,533 & 5.28 (2.83) & 15.09\% (7.33\%) & 82.2 (42.6)\\
+DS-V4-Pro ($n=3{,}588$) & 28.02\% & 142.5 s & 14,019 & 8.28 (2.80) & 24.61\% (6.97\%) & 121.4 (39.6)\\
 \bottomrule
 \end{tabular*}
 \end{table}

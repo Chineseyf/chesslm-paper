@@ -37,13 +37,13 @@
 
 \begin{table}[H]\centering
 \caption{5,000 个测试局面上 \SFT{}（整步评分）与思维链基线的客观落子质量对比。括号内为对应未截断合法子集上严格逐题配对的 \SFT{} 指标。}\label{tab:cot}
-\tighttable
+\footnotesize\setlength{\tabcolsep}{2.5pt}\renewcommand{\arraystretch}{1.14}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
 \toprule
-模型 & 截断率 & 中位延迟 & 思考符号 & 平均 $\Delta v$（pp）$\downarrow$ & 大漏着率 $\downarrow$ & 均势 ACPL $\downarrow$\\\midrule
-\SFT{}（全量，$n=5{,}000$） & \mainmodel{0.00\%} & \mainmodel{0.12 s} & \mainmodel{0} & \mainmodel{3.25} & \mainmodel{8.76\%} & \mainmodel{46.7}\\
-DeepSeek-V4-Flash（$n=2{,}809$） & 43.82\% & 83.0 s & 17,533 & 5.28 (2.83) & 15.09\% (7.33\%) & 82.2 (42.6)\\
-DeepSeek-V4-Pro（$n=3{,}588$） & 28.02\% & 142.5 s & 14,019 & 8.28 (2.80) & 24.61\% (6.97\%) & 121.4 (39.6)\\
+模型 & 截断率 & 中位延迟 & 思考符号 & $\Delta v$ (pp) $\downarrow$ & 漏着率 $\downarrow$ & 均势 ACPL $\downarrow$\\\midrule
+\SFT{}（$n=5{,}000$） & \mainmodel{0.00\%} & \mainmodel{0.12 s} & \mainmodel{0} & \mainmodel{3.25} & \mainmodel{8.76\%} & \mainmodel{46.7}\\
+DS-V4-Flash（$n=2{,}809$） & 43.82\% & 83.0 s & 17,533 & 5.28 (2.83) & 15.09\% (7.33\%) & 82.2 (42.6)\\
+DS-V4-Pro（$n=3{,}588$） & 28.02\% & 142.5 s & 14,019 & 8.28 (2.80) & 24.61\% (6.97\%) & 121.4 (39.6)\\
 \bottomrule
 \end{tabular*}
 \end{table}
