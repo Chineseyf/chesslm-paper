@@ -1,18 +1,15 @@
 \section{Related work}
-\subsection{From explicit search to policy learning}
+\lead{From explicit search to policy learning.}
 AlphaZero learns a policy and a value function through self-play and refines its decisions through tree search \citep{zero}. The policy proposes promising moves and the value function reliably evaluates the search frontier.
-
 In ChessBench, \citet{ruoss} shift search costs to training by predicting state values, action values or the engine's move. DiffuSearch uses discrete diffusion to predict future states and actions jointly, allowing anticipated positions to guide play \citep{diff}. We use behavioral cloning and score only the current legal moves. Our enumeration spans one ply and leaves the opponent's response implicit.
 
-\subsection{Board state, action representation and supervision}
+\lead{Board state, action representation and supervision.}
 Predicting moves from game records requires tracking how moves, captures and castling change the board \citep{state}. Allie represents the board through the move sequence, uses a vocabulary of 1,968 moves and allocates search effort based on human thinking times \citep{allie}. Our 0.8B models also assign one token per move, indexed by origin and move type. The 2B models receive an explicit board and short history. Joint scoring lets them compare complete actions with the original tokenizer.
+Maia predicts the moves people of different skill levels actually play \citep{maia}, whereas we retain positions from human games and use engine labels. Predicting a common mistake can improve agreement with people while reducing agreement with the engine, so external baselines require matched positions and scoring rules.
 
-The prediction target matters even for a shared representation. Maia predicts the moves people of different skill levels actually play \citep{maia}. We retain positions from human games and use engine labels. Predicting a common mistake can improve agreement with people while reducing agreement with the engine. External baselines thus require matched positions and scoring rules.
-
-\subsection{Candidate distributions and sequence-level decisions}
-ChessGPT studies policy learning and language modeling jointly \citep{chessgpt}. We mix chess demonstrations with general responses from the base model and assess specialization on math problems. BOND distills the distribution of the best of several samples into one model \citep{bond}. Our candidates come from a fixed engine search budget, with sampling weights determined by score gaps.
-
-Minimum Bayes risk decoding selects a response by expected utility \citep{daheim}. Chess rules let us enumerate legal actions and compare complete response probabilities. These measure the model's propensity to play each move. Predicting the chance of winning afterward is a separate task.
+\lead{Candidate distributions and sequence-level decisions.}
+ChessGPT studies policy learning and language modeling jointly \citep{chessgpt}. We mix chess demonstrations with general responses from the base model and assess specialization on math problems. BOND distills the distribution of the best of several samples into one model \citep{bond}, whereas our candidates come from a fixed engine search budget with score-gap weights.
+Minimum Bayes risk decoding selects a response by expected utility \citep{daheim}. Chess rules let us enumerate legal actions and compare complete response probabilities, which measure move propensity rather than state value.
 
 \section{Conclusion and reflection}
 We studied multi-candidate distillation, full-move scoring and shallow search for chess. At training time, a controlled 200k-position ablation shows that score-based sampling $K=5,T=2$ trails first-choice $K=1$ slightly on top-1 agreement yet outperforms it in games, reflecting the teacher bias of agreement metrics. At inference time, full-move scoring over frozen \SFT{} weights raises top-1 agreement by 2.86~pp and lowers mean win-probability loss to 3.25~pp, with over 80\% of the gain coming from changing the moving piece. On 5,000 test positions, \SFT{} at 0.12~s per move outperforms DeepSeek-V4 chain-of-thought baselines that are 715 to 1,230 times slower, and this gap holds under the independent neural engine Lc0.
