@@ -5,10 +5,11 @@
 \setlength{\parskip}{2pt}
 \section{Experiments and analysis}
 \subsection{Evaluation protocol}
-We measure top-1 agreement and top-five coverage on 5,000 test positions, and accept the prescribed move or any immediate mate on 5,004 puzzles. Invalid greedy outputs count as errors on static tests and fall back to full-move scoring during games; legality before fallback measures the first-pass legal rate. Game score averages points per game (win 1, draw 0.5, loss 0), with 95\% bootstrap intervals over 100,000 resamples of source games, puzzles or openings. We also evaluate non-thinking GSM8K to check retention of general reasoning after mixed fine-tuning.
+We evaluate all six models on the same 5,000 test positions and 5,004 tactical puzzles. The four 2B models score complete legal moves. Maia-1900 and 0.8B-TopK select the legal move with the highest policy score. We check whether each selected move matches the engine's first choice or falls within its top five. Puzzles accept the reference move or any immediate checkmate, with 698 puzzles admitting mate in one. Against single-threaded Stockfish~19 (0.2~s per engine move), each model plays both colors from the same 50 openings at each of six levels (100 games per level, 3,600 in total). We award 1 point for a win, 0.5 for a draw and 0 for a loss, weighting levels equally. We estimate 95\% confidence intervals from 100,000 paired bootstrap samples of source games, puzzles or openings. In decoding ablations, illegal greedy moves count as errors on static tests and trigger full-move scoring in games. We measure latency and peak reserved memory on one RTX 4090 D, processing 5,000 positions individually.
 \subsection{Move prediction and gameplay after extended training}
+In our evaluation (Table~\ref{tab:main}), \SFT{} matched the engine's first choice on 339 more positions and solved 654 more puzzles than SFT1, gains of 6.78 and 13.07 percentage points, respectively. The largest gap was in game performance. Mean score across six levels rose from 29.58\% to 55.83\%, a gain of 26.25 points (paired 95\% CI $[22.50,30.08]$). Both the training set and the number of updates grew, so this comparison cannot isolate the effect of data volume.
 \input{en/benchmark}
-As shown in Table~\ref{tab:main}, SFT1 and \SFT{} reach 39.6\% and 46.4\% top-1 agreement and 50.0\% and 63.2\% puzzle solve rates \citep{old,release}. In 400 games against SFT1, \SFT{} won 223, drew 158 and lost 19 (55.75\% wins, 75.50\% score).
+Maia-1900 scored 48.42\% across the six levels, ahead of SFT1 and 7.42 percentage points behind \SFT{}. The specialized policy was substantially faster, with a median move latency of 1.55~ms versus 115.66~ms for \SFT{}. In non-thinking mode, \SFT{} scored 10.0 points below the base model on GSM8K \citep{release}.
 \begin{figure}[H]\centering
 \resizebox{.91\linewidth}{!}{\begin{minipage}{\linewidth}
 \begin{minipage}[c]{.51\linewidth}\centering\input{en/strength}\end{minipage}\hfill
@@ -27,5 +28,5 @@ Level&\other{SFT1}&\SFT\\\midrule
 \caption{Scores and wins/draws/losses at 0.2 s per move (100 games per level, colors reversed).}\label{fig:sf}
 \end{figure}
 
-\SFT{} gained 26.0, 31.0 and 29.5 percentage points over SFT1 at 1320, 1500 and 1700 (Figure~\ref{fig:sf}). Its GSM8K accuracy in non-thinking mode fell 10.0 points below the base model's.
+Figure~\ref{fig:sf} shows the separate engine matches from the original release. The authors also report 400 head-to-head games against SFT1, in which \SFT{} won 223, drew 158 and lost 19 (55.75\% wins, 75.50\% score) \citep{release}.
 \endgroup

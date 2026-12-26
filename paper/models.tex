@@ -30,16 +30,17 @@ P_\theta(i\succ j)=\frac{\exp(z_i)}{\exp(z_i)+\exp(z_j)}.
 
 \subsection{模型配置}
 \begin{table}[H]\centering
-\caption{五种策略配置汇总。粗体标识主模型，下划线标识其余对照模型。}\label{tab:cfg}
+\caption{四个组内参评模型的训练配置。}\label{tab:cfg}
 \tighttable
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llllll@{}}
-\toprule 编号 & 模型 & 基座 & 表示 & 监督目标 & 棋局训练规模\\\midrule
-\other{Chess-1}&\other{0.8B-KL}&0.8B&单符号&候选软标签&500 万\\
-\other{Chess-2}&\other{0.8B-Rank}&0.8B&单符号&成对排序&4.5 万排序样本\\
-\other{Chess-3}&\other{2B-Top1}&2B&文本&固定首选&300 万\\
-\other{Chess-4}&\other{SFT1}&2B&文本&分值抽样&约 634 万\\
-\mainmodel{Chess-5}&\SFT&\mainmodel{2B}&\mainmodel{文本}&\mainmodel{分值抽样}&\mainmodel{约 2,650 万}\\
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llllr@{}}
+\toprule 模型 & 基座 & 动作表示 & 监督目标 & 棋局训练样本数\\\midrule
+\other{0.8B-TopK} & 0.8B & 单符号 & 首选、前四候选分布与局面价值 & 约 638 万\\
+\other{2B-Top1} & 2B & 文本 & 固定首选 & 300 万\\
+\other{SFT1} & 2B & 文本 & 分值抽样 & 约 634 万\\
+\SFT & \mainmodel{2B} & \mainmodel{文本} & \mainmodel{分值抽样} & \mainmodel{约 2,650 万}\\
 \bottomrule\end{tabular*}
+\par\footnotesize\noindent
+Chess-1（KL）和 Chess-2（排序）为早期实验。Chess-3 至 Chess-5 依次对应表中三个 2B 模型。
 \end{table}
 
 在表~\ref{tab:cfg} 中，\SFT{} 为本文主模型，SFT1 为同前缀扩训基线，Chess-1 至 Chess-3 为前期路线探索对照。由于各前期探索版本的数据量与监督方式不同，核心消融均固定同一份 \SFT{} 权重，仅改变解码或搜索策略以隔离净收益。

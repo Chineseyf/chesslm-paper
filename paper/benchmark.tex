@@ -1,3 +1,4 @@
+\ifdefined\TeamDraft
 \begin{table}[H]\centering
 \caption{五种组内配置与基座模型的多维评测。模型编号见表~\ref{tab:cfg}。}\label{tab:main}
 \begingroup
@@ -5,7 +6,6 @@
 \newcommand{\group}[1]{\rowcolor{ink!7}\multicolumn{8}{l}{\textcolor{ink}{\bfseries #1}}\\}
 \newcommand{\othercell}[1]{\def\currentcell{#1}\def\missingcell{---}\ifx\currentcell\missingcell ---\else\other{#1}\fi}
 \newcommand{\scores}[8]{#1&#2&#3&\othercell{#4}&\othercell{#5}&\othercell{#6}&\othercell{#7}&\mainmodel{#8}\\}
-\ifdefined\TeamDraft
 \def\renderedrows{\group{A\quad 静态局面与选棋质量（\%）}
 \scores{首项一致率 $\uparrow$}{8.20}{31.20}{38.80}{38.74}{34.20}{39.6}{46.38}
 \scores{首项或同分 $\uparrow$}{8.94}{32.80}{40.00}{39.94}{35.40}{41.20}{48.18}
@@ -32,36 +32,6 @@
 \scores{峰值预留显存（GiB） $\downarrow$}{13.02}{0.73}{4.16}{4.16}{13.08}{13.08}{13.078}
 \scores{GSM8K（\%） $\uparrow$}{79.2}{---}{---}{---}{70.4}{69.4}{69.2}
 }
-\else
-\renewcommand{\group}[1]{\rowcolor{ink!7}\multicolumn{7}{l}{\textcolor{ink}{\bfseries #1}}\\}
-\newcommand{\scorespub}[7]{#1&#2&\othercell{#3}&\othercell{#4}&\othercell{#5}&\othercell{#6}&\mainmodel{#7}\\}
-\def\renderedrows{\group{A\quad 静态局面与选棋质量（\%）}
-\scorespub{首项一致率 $\uparrow$}{8.62}{38.80}{38.74}{34.20}{39.6}{46.38}
-\scorespub{首项或同分 $\uparrow$}{9.50}{---}{---}{35.40}{---}{48.18}
-\scorespub{前五覆盖率 $\uparrow$}{26.72}{78.74}{78.98}{73.00}{77.3}{84.36}
-\scorespub{回退前合法率 $\uparrow$}{100}{---}{---}{100}{100}{100}
-\scorespub{一步杀命中率 $\uparrow$}{---}{---}{---}{---}{---}{97.99}
-\group{B\quad 战术题与多步决策（\%）}
-\scorespub{首步正确率 $\uparrow$}{8.79}{---}{---}{---}{66.8}{77.76}
-\scorespub{整题解出率 $\uparrow$}{1.50}{---}{---}{---}{50.0}{63.13}
-\scorespub{首步正确后解出率 $\uparrow$}{17.06}{---}{---}{---}{---}{81.19}
-\group{C\quad 对 Stockfish 19 的得分率（\%，单线程）}
-\scorespub{1320 档（0.2 秒） $\uparrow$}{3.0$^\dagger$}{---}{---}{---}{47.0}{73.0}
-\scorespub{1500 档（0.2 秒） $\uparrow$}{---}{---}{---}{---}{23.5}{54.5}
-\scorespub{1700 档（0.2 秒） $\uparrow$}{---}{---}{---}{---}{16.0}{45.5}
-\scorespub{1900 档（0.2 秒） $\uparrow$}{---}{---}{---}{---}{---}{31.5}
-\scorespub{2100 档（0.2 秒） $\uparrow$}{---}{---}{---}{---}{---}{21.5}
-\scorespub{1320 档（0.1 秒） $\uparrow$}{---}{---}{---}{---}{60.00}{84.00}
-\scorespub{1600 档（0.1 秒） $\uparrow$}{---}{---}{---}{---}{30.50}{51.50}
-\group{D\quad 单张 RTX 4090 D 推理成本与语言能力}
-\scorespub{中位延迟（毫秒） $\downarrow$}{---}{---}{---}{---}{---}{115.66}
-\scorespub{95 分位（毫秒） $\downarrow$}{---}{---}{---}{---}{---}{131.05}
-\scorespub{最大延迟（毫秒） $\downarrow$}{---}{---}{---}{---}{---}{497.84}
-\scorespub{峰值预留显存（GiB） $\downarrow$}{---}{---}{---}{---}{---}{13.078}
-\scorespub{GSM8K（\%） $\uparrow$}{79.2}{---}{---}{---}{69.4}{69.2}
-}
-\fi
-\ifdefined\TeamDraft
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr>{\columncolor{teal!7}}r@{}}
 \toprule
 &\multicolumn{2}{c}{外部基线}&\multicolumn{5}{c}{本组模型}\\
@@ -72,21 +42,12 @@
 \renderedrows
 \bottomrule
 \end{tabular*}
-\else
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr>{\columncolor{teal!7}}r@{}}
-\toprule
-&基线&\multicolumn{5}{c}{本组模型}\\
-\cmidrule(lr){2-2}\cmidrule(lr){3-7}
- & Qwen & \other{C1} & \other{C2} & \other{C3} & \other{C4} & \mainmodel{C5}\\
-评测项 & 原版 & \other{0.8B-KL} & \other{0.8B-Rank} & \other{2B-Top1} & \other{SFT1} & \mainmodel{SFT2}\\
-\midrule
-\renderedrows
-\bottomrule
-\end{tabular*}
-\fi
 \endgroup
 \par\smallskip
 \begin{minipage}{\linewidth}\footnotesize
 \noindent C3 使用验证集，Qwen 原版、C4、C5 使用测试集。A 组引擎一致率偏向以 Stockfish 为教师的模型，客观棋力以 B 组战术题与 C 组实战对弈为准。引擎每档 100 盘（$^\dagger$Qwen 原版对 Stockfish 17.1 测得），GSM8K 采用非思考模式，横线表示缺测或不适用。
 \end{minipage}
 \end{table}
+\else
+\input{benchmark-measured}
+\fi

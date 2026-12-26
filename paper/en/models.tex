@@ -30,15 +30,17 @@ Single-pass policies lack explicit lookahead and still miss immediate tactics or
 
 \subsection{Model configurations}
 \begin{table}[H]\centering
-\caption{Summary of the five ChessLM configurations. Bold marks the primary model and underlining marks the remaining baselines.}\label{tab:cfg}
+\caption{Training configurations of the four ChessLM models evaluated in Table~\ref{tab:main}. We use the \href{https://github.com/Zecyel/prml-chess/blob/v1.0/report.md}{ZCY v1.0} checkpoint for 0.8B-TopK.}\label{tab:cfg}
+\ifdefined\XeTeXversion\fontfamily{lmr}\selectfont\fi
 \tighttable
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llllll@{}}
-\toprule ID & Model & Size & Encoding & Supervision & Chess data\\\midrule
-\other{Chess-1}&\other{0.8B-KL}&0.8B&One token&Soft targets&5M positions\\
-\other{Chess-2}&\other{0.8B-Rank}&0.8B&One token&Pairwise ranking&45K ranking examples\\
-\other{Chess-3}&\other{2B-Top1}&2B&Text&First choice&3M positions\\
-\other{Chess-4}&\other{SFT1}&2B&Text&Score-based sampling&$\sim$6.34M positions\\
-\mainmodel{Chess-5}&\SFT&\mainmodel{2B}&\mainmodel{Text}&\mainmodel{Score-based sampling}&\mainmodel{$\sim$26.5M positions}\\
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llllr@{}}
+\toprule Model & Size & Encoding & Supervision & Chess samples\\\midrule
+\other{0.8B-TopK} & 0.8B & One token & Top move, top-four distribution, value & $\sim$6.38M\\
+\other{2B-Top1} & 2B & Text & First choice & 3M\\
+\other{SFT1} & 2B & Text & Score-based sampling & $\sim$6.34M\\
+\SFT & \mainmodel{2B} & \mainmodel{Text} & \mainmodel{Score-based sampling} & \mainmodel{$\sim$26.5M}\\
 \bottomrule\end{tabular*}
+\par\footnotesize\noindent
+Chess-1 (KL) and Chess-2 (ranking) were exploratory runs. Chess-3 through Chess-5 denote the three 2B models in the order shown.
 \end{table}
 Here \SFT{} is our primary model, SFT1 is its shared-prefix scaling baseline, and Chess-1 through Chess-3 are exploratory runs. Because data scale and supervision differ across the exploratory runs, our core ablations hold the \SFT{} checkpoint fixed and vary only decoding or search.

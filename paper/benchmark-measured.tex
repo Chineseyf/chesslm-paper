@@ -1,0 +1,52 @@
+% Table 3. Both editions use the same measurements.
+\begin{table}[H]\centering
+\caption{\bi{六种模型在相同测试局面、战术题与开局上的表现及推理成本。}{Chess performance and inference cost for six models on the same test sets.}}\label{tab:main}
+\begingroup
+\ifcn\else\ifdefined\XeTeXversion\fontfamily{lmr}\selectfont\fi\fi
+\fontsize{8.5pt}{9.4pt}\selectfont\setlength{\tabcolsep}{2pt}\renewcommand{\arraystretch}{1.03}
+\newcommand{\group}[1]{\rowcolor{ink!7}\multicolumn{7}{l}{\textcolor{ink}{\bfseries #1}}\\}
+\newcommand{\othercell}[1]{\def\currentcell{#1}\def\missingcell{---}\ifx\currentcell\missingcell ---\else\other{#1}\fi}
+\newcommand{\scorespub}[7]{#1&#2&#3&\othercell{#4}&\othercell{#5}&\othercell{#6}&\mainmodel{#7}\\}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr>{\columncolor{teal!7}}r@{}}
+\toprule
+&\multicolumn{2}{c}{\bi{基线模型}{Baselines}}&\multicolumn{4}{c}{\bi{本组模型}{ChessLM}}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-7}
+\bi{评测项}{Metric} & \bi{Qwen 原版}{Qwen Base} & Maia-1900 & \other{0.8B-TopK} & \other{2B-Top1} & \other{SFT1} & \mainmodel{SFT2}\\
+\midrule
+\group{A\quad \bi{静态局面（5,000 个，\%）}{Move selection on 5,000 positions (\%)}}
+\scorespub{\bi{首项一致率}{Top-1 agreement} $\uparrow$}{8.62}{41.30}{23.78}{35.38}{39.60}{46.38}
+\scorespub{\bi{首项或同分}{Top-1 including ties} $\uparrow$}{9.50}{43.36}{24.98}{37.08}{41.46}{48.18}
+\scorespub{\bi{首选落入引擎前五}{Move in engine top five} $\uparrow$}{26.72}{80.60}{54.02}{70.72}{77.30}{84.36}
+\scorespub{\bi{回退前合法率}{Legal before fallback} $\uparrow$}{100.00}{100.00}{100.00}{100.00}{100.00}{100.00}
+\group{B\quad \bi{战术题（5,004 题，\%）}{Tactical play (5,004 puzzles, \%)}}
+\scorespub{\bi{一步杀命中率（698 题）}{Mate in one (698 puzzles)} $\uparrow$}{2.87}{79.66}{53.44}{72.21}{89.11}{97.99}
+\scorespub{\bi{首步正确率}{Correct first move} $\uparrow$}{8.79}{55.06}{33.03}{57.27}{66.83}{77.76}
+\scorespub{\bi{整题解出率}{Puzzle solved} $\uparrow$}{1.50}{40.31}{20.10}{38.85}{50.06}{63.13}
+\scorespub{\bi{首步正确后解出率}{Solved given correct first move} $\uparrow$}{17.05}{73.21}{60.86}{67.83}{74.91}{81.19}
+\group{C\quad \bi{对单线程 Stockfish 19 的得分率（\%，引擎每步限时）}{Score against single-threaded Stockfish 19 (\%, time per engine move)}}
+\scorespub{\bi{1320 档（0.2 秒）}{1320 (0.2 s)} $\uparrow$}{0.50}{87.00}{25.50}{32.00}{66.00}{89.50}
+\scorespub{\bi{1500 档（0.2 秒）}{1500 (0.2 s)} $\uparrow$}{0.00}{64.50}{9.00}{15.50}{39.50}{71.50}
+\scorespub{\bi{1600 档（0.2 秒）}{1600 (0.2 s)} $\uparrow$}{0.00}{45.00}{12.50}{13.00}{26.50}{56.00}
+\scorespub{\bi{1700 档（0.2 秒）}{1700 (0.2 s)} $\uparrow$}{0.00}{45.00}{8.50}{12.00}{23.50}{54.50}
+\scorespub{\bi{1900 档（0.2 秒）}{1900 (0.2 s)} $\uparrow$}{0.00}{30.50}{2.00}{4.50}{13.00}{35.50}
+\scorespub{\bi{2100 档（0.2 秒）}{2100 (0.2 s)} $\uparrow$}{0.00}{18.50}{2.00}{3.50}{9.00}{28.00}
+\arrayrulecolor{grid}\specialrule{0.35pt}{0.8pt}{0.8pt}\arrayrulecolor{black}
+\scorespub{\bi{\textbf{六档等权平均}（0.2 秒）}{\textbf{Six-level mean} (0.2 s)} $\uparrow$}{0.08}{48.42}{9.92}{13.42}{29.58}{55.83}
+\arrayrulecolor{grid}\specialrule{0.35pt}{0.8pt}{0.8pt}\arrayrulecolor{black}
+\scorespub{\bi{1320 档（0.1 秒）}{1320 (0.1 s)} $\uparrow$}{0.50}{79.00}{25.00}{36.00}{60.00}{84.00}
+\scorespub{\bi{1600 档（0.1 秒）}{1600 (0.1 s)} $\uparrow$}{0.00}{42.00}{9.00}{12.50}{30.50}{51.50}
+\group{D\quad \bi{单张 RTX 4090 D 的推理成本（每个模型 5,000 步）}{Inference on one RTX 4090 D (5,000 moves per model)}}
+\scorespub{\bi{中位延迟（毫秒）}{Median latency (ms)} $\downarrow$}{117.88}{1.55}{41.46}{117.58}{118.70}{115.66}
+\scorespub{\bi{95 分位延迟（毫秒）}{95th percentile latency (ms)} $\downarrow$}{133.41}{1.60}{41.98}{133.04}{134.20}{131.05}
+\scorespub{\bi{最大延迟（毫秒）}{Maximum latency (ms)} $\downarrow$}{365.39}{262.44}{431.50}{519.28}{582.95}{497.84}
+\scorespub{\bi{峰值预留显存（GiB）}{Peak reserved memory (GiB)} $\downarrow$}{13.082}{0.025}{1.746}{13.078}{13.078}{13.078}
+\group{E\quad \bi{通用推理（\%）}{General reasoning (\%)}}
+\scorespub{\bi{GSM8K 准确率}{GSM8K accuracy} $\uparrow$}{79.2}{---}{---}{---}{69.4}{69.2}
+\bottomrule
+\end{tabular*}
+\endgroup
+\par\smallskip
+\begin{minipage}{\linewidth}\footnotesize
+\noindent\bi{0.1 秒档复用 SFT1 和 SFT2 的历史对局，其中 SFT1 的引擎重置方式不同。GSM8K 沿用非思考模式下的历史成绩，横线表示缺测或不适用。}{At 0.1\,s we reuse earlier SFT1 and SFT2 games. Engine resets differed for SFT1. GSM8K scores come from prior non-thinking runs. Dashes indicate unavailable results.}
+\end{minipage}
+\end{table}
