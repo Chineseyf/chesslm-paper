@@ -15,7 +15,7 @@ The two stages of \SFT{} use different sets of moves (Figure~\ref{fig:pipe}). We
 \end{figure}
 
 \subsection{Constructing and expanding the training set}
-\lead{Sources.} We sample standard rated games and puzzles from Lichess \citep{lichess}. For SFT1, we sampled from June 2024 and October 2026. This first round exhausted all games in those months with a mean player rating of at least 2500. For \SFT{}, we added December 2025 and November 2026 to replenish this band.
+\lead{Sources.} We sample standard rated games and puzzles from Lichess in two stages \citep{lichess}. Our earlier baseline SFT1 uses June 2024 and October 2026 games, totaling roughly 6.34 million positions. Because this first round exhausted all games with a mean rating of at least 2500 in those months, our primary model \SFT{} adds December 2025 and November 2026 to replenish the highest band.
 
 \lead{Stratified sampling.} We require a time control of at least three minutes, a normal ending or a timeout, and a rating gap of at most 300. Mean player ratings of 1400, 1800, 2200 and 2500 define five bands with target shares of 5\%, 15\%, 30\%, 30\% and 20\%. To limit opening repetition, we retain each position in the first ten plies with probability 0.3. A ply is one move by either player. We stratify puzzles by difficulty.
 

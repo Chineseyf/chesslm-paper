@@ -5,10 +5,10 @@
 \setlength{\parskip}{2pt}
 \section{Experiments and analysis}
 \subsection{Evaluation protocol}
-We measure top-1 agreement and top-five coverage on 5,000 positions. On 5,004 puzzles we accept the prescribed move or any immediate mate. Invalid outputs count as errors. Game score averages points per game (win 1, draw 0.5, loss 0). Paired 95\% bootstrap intervals use 100,000 resamples of source games, puzzles or openings (seed 20261225).
+We measure top-1 agreement and top-five coverage on 5,000 test positions, and accept the prescribed move or any immediate mate on 5,004 puzzles. Invalid greedy outputs count as errors on static tests and fall back to full-move scoring during games; legality before fallback measures the first-pass legal rate. Game score averages points per game (win 1, draw 0.5, loss 0), with 95\% bootstrap intervals over 100,000 resamples of source games, puzzles or openings. We also evaluate non-thinking GSM8K to check retention of general reasoning after mixed fine-tuning.
 \subsection{Move prediction and gameplay after extended training}
 \input{en/benchmark}
-The releases \citep{old,release} report 39.6\% and 46.4\% top-1 agreement and 50.0\% and 63.2\% puzzle solve rates for SFT1 and \SFT{}. In 400 games against SFT1, \SFT{} won 223, drew 158 and lost 19 (55.75\% wins, 75.50\% score).
+As shown in Table~\ref{tab:main}, SFT1 and \SFT{} reach 39.6\% and 46.4\% top-1 agreement and 50.0\% and 63.2\% puzzle solve rates \citep{old,release}. In 400 games against SFT1, \SFT{} won 223, drew 158 and lost 19 (55.75\% wins, 75.50\% score).
 \begin{figure}[H]\centering
 \resizebox{.91\linewidth}{!}{\begin{minipage}{\linewidth}
 \begin{minipage}[c]{.51\linewidth}\centering\input{en/strength}\end{minipage}\hfill

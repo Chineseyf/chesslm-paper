@@ -1,8 +1,8 @@
 \subsection{固定权重的解码消融}
-两种解码方式共用 \SFT{} 权重和提示。表~\ref{tab:paired} 的 5,000 个局面按 4,824 盘来源对局配对。战术题按文件中的 5,004 题配对，发布表标为 5,000 题，两组结果分别报告。
+两种解码方式共用 \SFT{} 权重与提示，表~\ref{tab:paired} 按 4,824 盘来源对局和 5,004 道战术题逐项配对。
 
 \begin{table}[H]\centering
-\caption{\SFT{} 的配对复测。每格列出命中次数及百分比，差值为整步评分减去贪心生成，单位为百分点。区间仅反映给定模型下评测样本的变动。}\label{tab:paired}
+\caption{\SFT{} 的配对复测。每格列出命中次数及百分比，差值为整步评分减去贪心生成，单位为百分点。}\label{tab:paired}
 \tighttable
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
 \toprule

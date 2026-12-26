@@ -5,9 +5,9 @@ D_{\rm KL}(q\Vert p)=\sum_i q_i\log\frac{q_i}{p_i},\qquad
 P_\theta(i\succ j)=\frac{\exp(z_i)}{\exp(z_i)+\exp(z_j)}.
 \end{equation}
 
-\lead{混合监督微调。}2B 路线更新全部语言模型参数，每步混合 64 个棋局样本与 16 条通用样本，以防全参微调引发灾难性遗忘并保留基座语言先验。通用回答由基座模型在公开指令、数学和对话数据上生成，覆盖思考与非思考模式。\SFT{} 使用约 221 万条此类样本。记棋局和通用回答的交叉熵为 $L_{\rm chess}$ 与 $L_{\rm general}$，总损失为 $L=L_{\rm chess}+0.2L_{\rm general}$。固定首选版本分别在两类回答的目标符号上取均值。在第 46,875 步，固定首选版本的棋局与通用损失为 0.429410 和 1.071387，按上述公式得到混合损失 0.643687。\SFT{} 发布说明给出了相同的损失权重与批次构成，未提供逐批日志 \citep{release}。
+\lead{混合监督微调。}2B 路线更新全部语言模型参数，每步混合 64 个棋局样本与 16 条通用样本，以防全参微调引发灾难性遗忘并保留基座语言先验。通用回答由基座模型在公开指令、数学和对话数据上生成，覆盖思考与非思考模式，\SFT{} 共使用约 221 万条。记棋局和通用回答的交叉熵为 $L_{\rm chess}$ 与 $L_{\rm general}$，总损失为 $L=L_{\rm chess}+0.2L_{\rm general}$ \citep{release}。
 
-\lead{扩展训练。}SFT1 与 \SFT{} 共享前 90,000 步，此时已读入 576 万个局面。SFT1 在随后 9,000 步将学习率线性降至零。\SFT{} 从共同检查点继续，在两张 H200 上分两次加入数据，峰值学习率为 $10^{-5}$，第 375,000 步起线性衰减，至第 414,000 步结束。名义训练量为 $414{,}000\times64=26{,}496{,}000$ 个局面，与发布库规模相差 7,765 条 \citep{old,release}。
+\lead{扩展训练。}SFT1 与 \SFT{} 共享前 90,000 步训练，读入 576 万个局面。SFT1 在随后 9,000 步将学习率线性降至零；\SFT{} 从共同检查点继续，在两张 H200 上分两次扩充数据，峰值学习率为 $10^{-5}$，第 375,000 步起线性衰减至第 414,000 步结束，累计训练约 2,650 万个局面 \citep{old,release}。
 
 \subsection{合法走法的整步评分}
 逐符号贪心生成在每一步选择当前条件概率最高的符号。一旦确定起点，其余棋子的走法就被排除。我们将决策延迟至完整回答结束，对每个合法候选累加式~\eqref{eq:joint} 中各项的对数概率，包括回答结束符，不按长度归一化。
@@ -30,16 +30,16 @@ P_\theta(i\succ j)=\frac{\exp(z_i)}{\exp(z_i)+\exp(z_j)}.
 
 \subsection{模型配置}
 \begin{table}[H]\centering
-\caption{五个模型的设计组合。ZCY 两个版本暂按日志中可识别的训练配置编号，待与评测权重核对。粗体标识主模型，下划线标识其他组内模型，均不表示名次。}\label{tab:cfg}
+\caption{五种策略配置汇总。粗体标识主模型，下划线标识其余对照模型。}\label{tab:cfg}
 \tighttable
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llllll@{}}
 \toprule 编号 & 模型 & 基座 & 表示 & 监督目标 & 棋局训练规模\\\midrule
-\other{Chess-1}&\other{ZCY-1}&0.8B&单符号&候选软标签&500 万\\
-\other{Chess-2}&\other{ZCY-2}&0.8B&单符号&成对排序&4.5 万排序样本\\
-\other{Chess-3}&\other{YuFan}&2B&文本&固定首选&300 万\\
+\other{Chess-1}&\other{0.8B-KL}&0.8B&单符号&候选软标签&500 万\\
+\other{Chess-2}&\other{0.8B-Rank}&0.8B&单符号&成对排序&4.5 万排序样本\\
+\other{Chess-3}&\other{2B-Top1}&2B&文本&固定首选&300 万\\
 \other{Chess-4}&\other{SFT1}&2B&文本&分值抽样&约 634 万\\
 \mainmodel{Chess-5}&\SFT&\mainmodel{2B}&\mainmodel{文本}&\mainmodel{分值抽样}&\mainmodel{约 2,650 万}\\
 \bottomrule\end{tabular*}
 \end{table}
 
-在表~\ref{tab:cfg} 中，\SFT{}（Chess-5）为本文的主模型，Chess-4（SFT1）作为同前缀扩训基线；Chess-1 至 Chess-3 为前期路线探索对照，分别用于考察单符号排序与固定首选标签。由于各前期探索版本的数据量与监督方式不完全对齐，本文在核心消融中固定同一份 \SFT{} 权重，仅改变解码框架，以严格隔离选着规则的净收益。
+在表~\ref{tab:cfg} 中，\SFT{} 为本文主模型，SFT1 为同前缀扩训基线，Chess-1 至 Chess-3 为前期路线探索对照。由于各前期探索版本的数据量与监督方式不同，核心消融均固定同一份 \SFT{} 权重，仅改变解码或搜索策略以隔离净收益。

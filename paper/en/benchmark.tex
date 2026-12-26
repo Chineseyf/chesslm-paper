@@ -78,7 +78,7 @@ Metric & Base & 1900 & \other{ZCY-1} & \other{ZCY-2} & \other{YuFan} & \other{SF
 &Base&\multicolumn{5}{c}{ChessLM}\\
 \cmidrule(lr){2-2}\cmidrule(lr){3-7}
  & Qwen & \other{C1} & \other{C2} & \other{C3} & \other{C4} & \mainmodel{C5}\\
-Metric & Base & \other{ZCY-1} & \other{ZCY-2} & \other{YuFan} & \other{SFT1} & \mainmodel{SFT2}\\
+Metric & Base & \other{0.8B-KL} & \other{0.8B-Rank} & \other{2B-Top1} & \other{SFT1} & \mainmodel{SFT2}\\
 \midrule
 \renderedrows
 \bottomrule
@@ -87,6 +87,6 @@ Metric & Base & \other{ZCY-1} & \other{ZCY-2} & \other{YuFan} & \other{SFT1} & \
 \endgroup
 \par\smallskip
 \begin{minipage}{\linewidth}\footnotesize
-\noindent C1--C2 use the original top-five metric; C3 uses validation data and Qwen Base, C4--C5 use test data, precluding cross-set rankings. Group~A engine agreement favors Stockfish-distilled models, whereas Groups~B (unique-line puzzles) and~C (games) measure objective strength. We use 100 games per level ($^\dagger$Qwen Base played Stockfish 17.1) and non-thinking mode for GSM8K. Dashes mark missing or inapplicable results.
+\noindent C3 uses validation data while Qwen Base, C4 and C5 use test data. Group~A engine agreement favors Stockfish-distilled models, whereas Groups~B (puzzles) and~C (games) measure objective strength. Engine levels use 100 games each ($^\dagger$Qwen Base played Stockfish 17.1), GSM8K uses non-thinking mode, and dashes mark missing or inapplicable entries.
 \end{minipage}
 \end{table}

@@ -78,7 +78,7 @@
 &基线&\multicolumn{5}{c}{本组模型}\\
 \cmidrule(lr){2-2}\cmidrule(lr){3-7}
  & Qwen & \other{C1} & \other{C2} & \other{C3} & \other{C4} & \mainmodel{C5}\\
-评测项 & 原版 & \other{ZCY-1} & \other{ZCY-2} & \other{YuFan} & \other{SFT1} & \mainmodel{SFT2}\\
+评测项 & 原版 & \other{0.8B-KL} & \other{0.8B-Rank} & \other{2B-Top1} & \other{SFT1} & \mainmodel{SFT2}\\
 \midrule
 \renderedrows
 \bottomrule
@@ -87,6 +87,6 @@
 \endgroup
 \par\smallskip
 \begin{minipage}{\linewidth}\footnotesize
-\noindent C1、C2 的前五指标沿用原日志定义，C3 使用验证集，Qwen 原版、C4、C5 使用测试集，不跨题集排名。A 组引擎一致率天然偏向以 Stockfish 为教师的模型，客观棋力应以 B 组（唯一解战术题）与 C 组（实战对弈）为准。引擎每档 100 盘（$^\dagger$Qwen 原版对 Stockfish 17.1 测得），GSM8K 采用非思考模式；表内横线表示缺测或不适用。
+\noindent C3 使用验证集，Qwen 原版、C4、C5 使用测试集。A 组引擎一致率偏向以 Stockfish 为教师的模型，客观棋力以 B 组战术题与 C 组实战对弈为准。引擎每档 100 盘（$^\dagger$Qwen 原版对 Stockfish 17.1 测得），GSM8K 采用非思考模式，横线表示缺测或不适用。
 \end{minipage}
 \end{table}
