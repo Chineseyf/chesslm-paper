@@ -39,18 +39,38 @@ Single-pass policies still leave endgame conversion gaps: in 86 of its 158 draws
 
 \lead{Offline value-head evaluation.} On the 5,000 test positions, the two-layer MLP value head trained on frozen \SFT{} hidden states achieves 0.0829 win-probability MAE and 1.47\% ECE, with tactical sign accuracy of 92.77\%, 94.50\%, 96.31\% and 97.58\% at $|c|\ge 100$, 150, 300 and 500~cp. Reducing $|c|\ge 300$~cp sign error from roughly 20\% in the 0.8B prototype to 3.69\% allows shallow search to operate reliably.
 
-\lead{Game and puzzle performance.} Table~\ref{tab:sys2} summarizes both extensions against Stockfish 17.1 over 100 reversed-color games per level and on the 1,000 hardest puzzles. One-ply rule filtering raises 5,004-puzzle solve rate from 63.13\% to 63.83\% and lifts 1600-level score at 0.1~s per move from 61.0\% to 65.5\%, with 95\% CI $[-7.5,16.0]$ and stalemates dropping from 4 to 0, before saturating at 1900 at 45.0\% vs.\ 45.5\%. Shallow search delivers much larger gains: batched 2-ply Alpha-Beta at 0.80~s per move and 16-node MCTS at 1.52~s per move beat 0-ply \SFT{} by 80.0\% and 81.0\% in 100 reversed-color games. Against Stockfish 17.1 at 0.2~s per move, MCTS-16 gains 21.5, 30.0 and 25.0~pp at 1700, 1900 and 2100, and raises solve rate on the 1,000 hardest puzzles from 15.9\% to 23.8\%.
+\lead{Gameplay and test-time compute scaling.} Table~\ref{tab:sys2} compares decoding and search policies against Stockfish 17.1 (100 reversed-color games per level; 50 games at 2100 for $N=64$) and on the 1,000 hardest puzzles. One-ply rule filtering lifts 5,004-puzzle solve rate from 63.13\% to 63.83\% and 1600-level score at 0.1~s from 61.0\% to 65.5\% (stalemates 4 to 0), before saturating at 1900. Shallow search yields far larger gains: 2-ply Alpha-Beta (0.80~s/move) and 16-node MCTS (1.52~s/move) beat 0-ply \SFT{} by 80.0\% and 81.0\%, and MCTS-16 reaches 82.5\%, 65.0\%, 59.5\% and 50.0\% (32W/36D/32L) against Stockfish 17.1 at 1700, 1900, 2100 and 2300 Elo (0.2~s/move). Scaling node budget $N$ from 0 to 64 (Figure~\ref{fig:scaling}) lifts 2100-level score monotonically from 34.5\% to 84.0\% (37W/10D/3L) and hard-puzzle solve rate from 15.9\% to 42.6\% (2.68$\times$) with no sign of saturation.
 
 \begin{table}[H]\centering
-\caption{Rule filtering and shallow search over frozen \SFT{} weights. Engine matches are 100 reversed-color games against Stockfish 17.1; hard puzzles are solve rates on the 1,000 hardest items.}\label{tab:sys2}
-\footnotesize\setlength{\tabcolsep}{1.5pt}\renewcommand{\arraystretch}{1.14}
+\caption{Rule filtering and shallow search over frozen \SFT{} weights against Stockfish 17.1 and the 1,000 hardest puzzles.}\label{tab:sys2}
+\footnotesize\setlength{\tabcolsep}{1.5pt}\renewcommand{\arraystretch}{1.12}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
 \toprule
 Inference policy & Latency & vs.\ 0-ply & 1900 (0.1s) & 1700 (0.2s) & 1900 (0.2s) & 2100 (0.2s) & Hard puz.\\\midrule
 0-ply full-move & 0.12 s & 50.0\% & 45.0\% & 61.0\% & 35.0\% & 34.5\% & 15.9\%\\
 + Rule filtering & 0.12 s & --- & 45.5\% & --- & --- & --- & ---\\
 + Batched 2-ply AB & 0.80 s & 80.0\% & 59.0\% & --- & --- & --- & ---\\
-+ PUCT MCTS-16 & 1.52 s & \mainmodel{81.0\%} & \mainmodel{63.5\%} & \mainmodel{82.5\%} & \mainmodel{65.0\%} & \mainmodel{59.5\%} & \mainmodel{23.8\%}\\
++ PUCT MCTS-16 & 1.52 s & 81.0\% & \mainmodel{63.5\%} & \mainmodel{82.5\%} & \mainmodel{65.0\%} & 59.5\% & 23.8\%\\
++ PUCT MCTS-64 & 5.60 s & --- & --- & --- & --- & \mainmodel{84.0\%} & \mainmodel{42.6\%}\\
 \bottomrule
 \end{tabular*}
 \end{table}
+
+\begin{figure}[H]\centering
+\resizebox{.90\linewidth}{!}{\begin{minipage}{\linewidth}
+\begin{minipage}[c]{.51\linewidth}\centering\input{en/scaling}\end{minipage}\hfill
+\begin{minipage}[c]{.47\linewidth}\centering\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrr@{}}
+\toprule
+Nodes $N$ & First & Solved & SF-2100\\\midrule
+0 & 54.9\% & 15.9\% & 34.5\%\\
+4 & 55.2\% & 16.8\% & 38.0\%\\
+8 & 56.9\% & 20.5\% & 49.0\%\\
+16 & 59.5\% & 23.8\% & 59.5\%\\
+32 & 62.6\% & 31.2\% & 72.5\%\\
+\mainmodel{64} & \mainmodel{69.7\%} & \mainmodel{42.6\%} & \mainmodel{84.0\%}\\
+\bottomrule
+\end{tabular*}\end{minipage}
+\end{minipage}}
+\caption{Test-time compute scaling ($N\in\{0,4,8,16,32,64\}$) on Stockfish 17.1 at 2100 Elo (0.2~s/move) and the 1,000 hardest puzzles.}\label{fig:scaling}
+\end{figure}
