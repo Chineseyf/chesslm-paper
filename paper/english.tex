@@ -13,21 +13,23 @@
 \title{ChessLM: From Fast Intuition to Shallow Search via\\Multi-Candidate Distillation and Rule-Guided Decoding}
 \author{Fudan University \quad Pattern Recognition and Machine Learning Course Project}
 \hypersetup{pdftitle={ChessLM: From Fast Intuition to Shallow Search via Multi-Candidate Distillation and Rule-Guided Decoding},pdfauthor={}}
-\linespread{0.95}
+\linespread{0.89}
 \begin{document}
 \maketitle
 \lhead{\small Fudan University \quad Pattern Recognition and Machine Learning \quad Fall 2026}
 \rhead{\small\textcolor{ink}{ChessLM}}
-\setlength{\parskip}{1.5pt}
-\setlength{\intextsep}{3.5pt}
-\setlength{\abovecaptionskip}{2pt}
-\setlength{\belowcaptionskip}{1.5pt}
+\setlength{\parskip}{1pt}
+\setlength{\intextsep}{3pt}
+\setlength{\textfloatsep}{6pt}
+\setlength{\floatsep}{5pt}
+\setlength{\abovecaptionskip}{1.5pt}
+\setlength{\belowcaptionskip}{1pt}
 \ifdefined\TeamDraft
 \par\noindent\begingroup\setlength{\fboxsep}{5pt}\colorbox{warm!7}{\parbox{\dimexpr\linewidth-10pt\relax}{\small\color{warm}\textbf{Layout preview.} Table~\ref{tab:main} contains simulated entries and is for layout review only.}}\endgroup
 \fi
 
 \begin{abstract}
-Making strong chess decisions with an autoregressive language model under a tight compute budget requires balancing single-pass policy intuition with local lookahead. Built on Qwen3.5-2B, we study multi-candidate supervision, full-move legal scoring and shallow search over frozen representations. At training time, we sample from up to five Stockfish candidates weighted by score gaps, converting deep search into dense move-level supervision. At inference, we retain the native tokenizer, cache the prompt prefix and score the joint probability of every legal move. Holding model weights fixed, full-move scoring lowers win-probability loss and blunder rate, with over 80\% of the net gain coming from changing the moving piece rather than fixing invalid outputs. On 5,000 test positions, our single-pass model at 0.12~s per move outperforms DeepSeek-V4 chain-of-thought baselines that are hundreds to over a thousand times slower, and the same gap holds under the independent neural engine Lc0. Finally, training a lightweight value head on frozen hidden states lets 16-node MCTS beat the 0-ply policy by 81.0\% and draw Stockfish 17.1 at 2300 Elo (50.0\%); scaling the node budget from 0 to 64 lifts the 2100-level score monotonically from 34.5\% to 84.0\% and hard-puzzle solve rate from 15.9\% to 42.6\%.
+Making strong chess decisions with an autoregressive language model under a tight compute budget requires balancing single-pass policy intuition with local lookahead. Built on Qwen3.5-2B, we study multi-candidate supervision, full-move legal scoring and shallow search over frozen representations. At training time, we sample from up to five Stockfish candidates weighted by score gaps, converting deep search into dense move-level supervision. At inference, we retain the native tokenizer, cache the prompt prefix and score the joint probability of every legal move. Holding model weights fixed, full-move scoring lowers win-probability loss and blunder rate, with over 80\% of the net gain coming from changing the moving piece rather than fixing invalid outputs. On 5,000 test positions, our single-pass model at 0.12~s per move outperforms DeepSeek-V4 chain-of-thought baselines that are hundreds to over a thousand times slower, and the same gap holds under the independent neural engine Lc0. Finally, training a lightweight value head on frozen hidden states lets 16-node MCTS beat the 0-ply policy by 81.0\% and draw Stockfish 17.1 at 2300 Elo (50.0\%, rising to 58.0\% at 32 nodes); scaling the node budget from 0 to 64 lifts the 2100-level score monotonically from 34.5\% to 84.0\% and hard-puzzle solve rate from 15.9\% to 42.6\%.
 \end{abstract}
 
 \section{Introduction}

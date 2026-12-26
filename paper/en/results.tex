@@ -10,7 +10,7 @@ We evaluate all six models on the same 5,000 test positions and 5,004 tactical p
 In our evaluation (Table~\ref{tab:main}), \SFT{} matched the engine's first choice on 339 more positions and solved 654 more puzzles than SFT1, gains of 6.78 and 13.07 percentage points, respectively. The largest gap was in game performance. Mean score across six levels rose from 29.58\% to 55.83\%, a gain of 26.25 points (paired 95\% CI $[22.50,30.08]$). Both the training set and the number of updates grew, so this comparison cannot isolate the effect of data volume.
 \input{en/benchmark}
 Maia-1900 scored 48.42\% across the six levels, ahead of SFT1 and 7.42 percentage points behind \SFT{}. The specialized policy was substantially faster, with a median move latency of 1.55~ms versus 115.66~ms for \SFT{}. In non-thinking mode, \SFT{} scored 10.0 points below the base model on GSM8K \citep{gsm8k,release}.
-\begin{figure}[H]\centering
+\begin{figure}[htbp]\centering
 \resizebox{.91\linewidth}{!}{\begin{minipage}{\linewidth}
 \begin{minipage}[c]{.51\linewidth}\centering\input{en/strength}\end{minipage}\hfill
 \begin{minipage}[c]{.47\linewidth}\centering\small

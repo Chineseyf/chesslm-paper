@@ -1,7 +1,7 @@
 \subsection{Decoding with fixed weights}
 Both decoders use the same \SFT{} weights and prompts. Table~\ref{tab:paired} pairs 5,000 test positions by 4,824 source games and all 5,004 puzzles by item.
 
-\begin{table}[H]\centering
+\begin{table}[htbp]\centering
 \caption{Paired \SFT{} counts and percentages. Differences are full-move minus greedy in percentage points.}\label{tab:paired}
 \tighttable
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
@@ -35,7 +35,7 @@ On one RTX 4090 D, 5,000 synchronized FP32 calls covering encoding, enumeration,
 
 We evaluated DeepSeek-V4-Flash and DeepSeek-V4-Pro \citep{deepseekv4} on the same 5,000 test positions with a zero-shot prompt supplying the FEN, side to move, recent UCI history and sorted legal UCI moves, instructing brief comparison of at most three candidates ending in \uci{FINAL: <UCI>}, decoded at \uci{temperature=0}, \uci{reasoning\_effort=low} and a 20,000-token cap. Move quality is measured by Stockfish 17.1 at 100k nodes via $\Delta v$, blunder rate and balanced ACPL. As Table~\ref{tab:cot} shows, Flash and Pro truncated 43.82\% and 28.02\% of positions with median latencies of 83.0~s and 142.5~s, roughly 715 and 1,230 times slower than \SFT{}. On each baseline's non-truncated legal subset, \SFT{} cuts $\Delta v$, blunder rate and balanced ACPL by roughly half to two-thirds. Notably, although Pro truncated less often and spent fewer median reasoning tokens than Flash (14,019 vs.\ 17,533), it suffered markedly worse $\Delta v$ (8.28 vs.\ 5.28~pp) and blunder rate (24.61\% vs.\ 15.09\%) even though paired \SFT{} difficulty was nearly identical across the two subsets (2.80 vs.\ 2.83~pp), suggesting that under low reasoning effort Pro committed more readily to flawed short calculations.
 
-\begin{table}[H]\centering
+\begin{table}[htbp]\centering
 \caption{Move quality on 5,000 test positions for \SFT{} vs.\ CoT baselines. Parentheses show paired \SFT{} scores on each baseline's non-truncated legal subset.}\label{tab:cot}
 \footnotesize\setlength{\tabcolsep}{2.5pt}\renewcommand{\arraystretch}{1.14}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}

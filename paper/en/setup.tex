@@ -21,7 +21,7 @@ The two stages of \SFT{} use different sets of moves (Figure~\ref{fig:pipe}). We
 
 \lead{Splitting and deduplication.} We exclude evaluation positions and their source games, then deduplicate by the first four fields of Forsyth--Edwards Notation (FEN), covering piece placement, side to move, castling rights and en passant target. This leaves 23,642,152 game and 3,488,721 puzzle positions (Table~\ref{tab:data}). After filtering out positions with just one legal move and a subset of positions where the outcome is effectively decided, the released dataset contains 26,503,765 records.
 
-\begin{table}[H]\centering
+\begin{table}[htbp]\centering
 \caption{Positions before final filtering \citep{data}. Puzzle rating cutoffs are 1200, 1600, 2000 and 2400.}\label{tab:data}
 \tighttable
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}

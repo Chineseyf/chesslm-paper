@@ -11,7 +11,7 @@ To compare a dedicated move vocabulary against a standard subword tokenizer, we 
 
 The slope of $v$ peaks near an even position. Consider two hypothetical positions with two moves separated by 50~cp. At 50 and 0~cp, the better move is drawn with probability 90.84\%. At 850 and 800~cp, that probability falls to 59.92\%. The same small gap matters less when one side has a large advantage.
 
-\begin{figure}[H]\centering
+\begin{figure}[htbp]\centering
 \input{figures/labels}
 \caption{Mean $\max_i q_i$ by gap between the two highest scores across 26,504 positions sampled every 1,000th row from the 26.5M training set.}\label{fig:mass}
 \end{figure}

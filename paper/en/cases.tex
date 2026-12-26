@@ -1,7 +1,7 @@
 \subsection{Supervision ablations and evaluation sensitivity}\label{sec:label}
 \lead{First-choice supervision.} 2B-Top1 learns from three million first-choice labels. We compare the two checkpoints evaluated on the same 500 validation positions. Agreement rose from 28.8\% at step 15,625 to 34.2\% at step 46,875 (Figure~\ref{fig:train}).
 
-\begin{figure}[H]\centering
+\begin{figure}[htbp]\centering
 \begin{minipage}[c]{.51\linewidth}\centering\input{en/loss}\end{minipage}\hfill
 \begin{minipage}[c]{.48\linewidth}\small\centering
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr@{}}
@@ -27,7 +27,7 @@ Of the 500 positions, 30 have another candidate tied with the first move and 21 
 
 \subsection{Case study: Choosing a piece when mate is threatened}
 Figure~\ref{fig:case} shows a disagreement between greedy decoding and full-move scoring from Game~8 of the paired SFT1 evaluation.
-\begin{figure}[H]\centering
+\begin{figure}[htbp]\centering
 \input{figures/case}
 \caption{Game 8 of the paired SFT1 evaluation, White's 46th move. We normalize over 12 legal moves and sum by origin. Blue marks the knight and the square it defends on f3. Orange marks the a-pawn.}\label{fig:case}
 \end{figure}
@@ -39,9 +39,9 @@ Single-pass policies still leave endgame conversion gaps: in 86 of its 158 draws
 
 \lead{Offline value-head evaluation.} On the 5,000 test positions, the two-layer MLP value head trained on frozen \SFT{} hidden states achieves 0.0829 win-probability MAE and 1.47\% ECE, with tactical sign accuracy of 92.77\%, 94.50\%, 96.31\% and 97.58\% at $|c|\ge 100$, 150, 300 and 500~cp. Reducing $|c|\ge 300$~cp sign error from roughly 20\% in the 0.8B prototype to 3.69\% allows shallow search to operate reliably.
 
-\lead{Gameplay and test-time compute scaling.} Table~\ref{tab:sys2} compares decoding and search policies against Stockfish 17.1 (100 reversed-color games per level; 50 games at 2100 for $N=64$) and on the 1,000 hardest puzzles. One-ply rule filtering lifts 5,004-puzzle solve rate from 63.13\% to 63.83\% and 1600-level score at 0.1~s from 61.0\% to 65.5\% (stalemates 4 to 0), before saturating at 1900. Shallow search yields far larger gains: 2-ply Alpha-Beta (0.80~s/move) and 16-node MCTS (1.52~s/move) beat 0-ply \SFT{} by 80.0\% (95\% CI $[+24.5,+35.0]$~pp over 50\%) and 81.0\% (95\% CI $[+26.0,+36.0]$~pp), and MCTS-16 reaches 82.5\%, 65.0\%, 59.5\% and 50.0\% (32W/36D/32L) against Stockfish 17.1 at 1700, 1900, 2100 and 2300 Elo (0.2~s/move). Scaling node budget $N$ from 0 to 64 (Figure~\ref{fig:scaling}) lifts 2100-level score monotonically from 34.5\% to 84.0\% (37W/10D/3L) and hard-puzzle solve rate from 15.9\% to 42.6\% (2.68$\times$) with no sign of saturation.
+\lead{Gameplay and test-time compute scaling.} Table~\ref{tab:sys2} compares decoding and search policies against Stockfish 17.1 (100 reversed-color games per level; 50 games at 2100 for $N=64$) and on the 1,000 hardest puzzles. One-ply rule filtering lifts 5,004-puzzle solve rate from 63.13\% to 63.83\% and 1600-level score at 0.1~s from 61.0\% to 65.5\% (stalemates 4 to 0), before saturating at 1900. Shallow search yields far larger gains: 2-ply Alpha-Beta (0.80~s/move) and 16-node MCTS (1.52~s/move) beat 0-ply \SFT{} by 80.0\% (95\% CI $[+24.5,+35.0]$~pp over 50\%) and 81.0\% (95\% CI $[+26.0,+36.0]$~pp), and MCTS-16 reaches 82.5\%, 65.0\%, 59.5\% and 50.0\% (32W/36D/32L) against Stockfish 17.1 at 1700, 1900, 2100 and 2300 Elo (0.2~s/move), while MCTS-32 further reaches 58.0\% (41W/34D/25L) at 2300 Elo. Scaling node budget $N$ from 0 to 64 (Figure~\ref{fig:scaling}) lifts 2100-level score monotonically from 34.5\% to 84.0\% (37W/10D/3L) and hard-puzzle solve rate from 15.9\% to 42.6\% (2.68$\times$) with no sign of saturation.
 
-\begin{table}[H]\centering
+\begin{table}[htbp]\centering
 \caption{Rule filtering and shallow search over frozen \SFT{} weights against Stockfish 17.1 (100 games per level; 50 at 2100 for $N=64$ due to compute budget) and the 1,000 hardest puzzles. Dashes denote unmeasured cells.}\label{tab:sys2}
 \footnotesize\setlength{\tabcolsep}{1.5pt}\renewcommand{\arraystretch}{1.12}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
@@ -56,8 +56,8 @@ Inference policy & Latency & vs.\ 0-ply & 1900 (0.1s) & 1700 (0.2s) & 1900 (0.2s
 \end{tabular*}
 \end{table}
 
-\begin{figure}[H]\centering
-\resizebox{.83\linewidth}{!}{\begin{minipage}{\linewidth}
+\begin{figure}[htbp]\centering
+\resizebox{.75\linewidth}{!}{\begin{minipage}{\linewidth}
 \begin{minipage}[c]{.51\linewidth}\centering\input{en/scaling}\end{minipage}\hfill
 \begin{minipage}[c]{.47\linewidth}\centering\small
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrr@{}}
