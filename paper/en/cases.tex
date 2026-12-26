@@ -39,7 +39,7 @@ Single-pass policies still leave endgame conversion gaps: in 86 of its 158 draws
 
 \lead{Offline value-head evaluation.} On the 5,000 test positions, the two-layer MLP value head trained on frozen \SFT{} hidden states achieves 0.0829 win-probability MAE and 1.47\% ECE, with tactical sign accuracy of 92.77\%, 94.50\%, 96.31\% and 97.58\% at $|c|\ge 100$, 150, 300 and 500~cp. Reducing $|c|\ge 300$~cp sign error from roughly 20\% in the 0.8B prototype to 3.69\% allows shallow search to operate reliably.
 
-\lead{Gameplay and test-time compute scaling.} Table~\ref{tab:sys2} compares decoding and search policies against Stockfish 17.1 (100 reversed-color games per level; 50 games at 2100 for $N=64$) and on the 1,000 hardest puzzles. One-ply rule filtering lifts 5,004-puzzle solve rate from 63.13\% to 63.83\% and 1600-level score at 0.1~s from 61.0\% to 65.5\% (stalemates 4 to 0), before saturating at 1900. Shallow search yields far larger gains: 2-ply Alpha-Beta (0.80~s/move) and 16-node MCTS (1.52~s/move) beat 0-ply \SFT{} by 80.0\% (95\% CI $[+24.5,+35.0]$~pp over 50\%) and 81.0\% (95\% CI $[+26.0,+36.0]$~pp), and MCTS-16 reaches 82.5\%, 65.0\%, 59.5\% and 50.0\% (32W/36D/32L) against Stockfish 17.1 at 1700, 1900, 2100 and 2300 Elo (0.2~s/move), while MCTS-32 further reaches 58.0\% (41W/34D/25L) at 2300 Elo. Scaling node budget $N$ from 0 to 64 (Figure~\ref{fig:scaling}) lifts 2100-level score monotonically from 34.5\% to 84.0\% (37W/10D/3L) and hard-puzzle solve rate from 15.9\% to 42.6\% (2.68$\times$) with no sign of saturation.
+\lead{Gameplay and test-time compute scaling.} Table~\ref{tab:sys2} compares decoding and search policies against Stockfish 17.1 (100 reversed-color games per level; 50 games at 2100 for $N=64$) and on the 1,000 hardest puzzles. One-ply rule filtering lifts 5,004-puzzle solve rate from 63.13\% to 63.83\% and 1600-level score at 0.1~s from 61.0\% to 65.5\% (stalemates 4 to 0), before saturating at 1900. Shallow search yields far larger gains: 2-ply Alpha-Beta (0.80~s/move) and 16-node MCTS (1.52~s/move) beat 0-ply \SFT{} by 80.0\% (95\% CI $[+24.5,+35.0]$~pp over 50\%) and 81.0\% (95\% CI $[+26.0,+36.0]$~pp), and MCTS-16 reaches 82.5\%, 65.0\%, 59.5\% and 50.0\% (32W/36D/32L) against Stockfish 17.1 at 1700, 1900, 2100 and 2300 Elo (0.2~s/move), while MCTS-32 reaches 58.0\% (41W/34D/25L) at 2300 Elo and 40.0\% (9W/22D/19L over 50 games) at 2500 Elo. Scaling node budget $N$ from 0 to 64 (Figure~\ref{fig:scaling}) lifts 2100-level score monotonically from 34.5\% to 84.0\% (37W/10D/3L) and hard-puzzle solve rate from 15.9\% to 42.6\% (2.68$\times$) with no sign of saturation.
 
 \begin{table}[htbp]\centering
 \caption{Rule filtering and shallow search over frozen \SFT{} weights against Stockfish 17.1 (100 games per level; 50 at 2100 for $N=64$ due to compute budget) and the 1,000 hardest puzzles. Dashes denote unmeasured cells.}\label{tab:sys2}
@@ -57,7 +57,7 @@ Inference policy & Latency & vs.\ 0-ply & 1900 (0.1s) & 1700 (0.2s) & 1900 (0.2s
 \end{table}
 
 \begin{figure}[htbp]\centering
-\resizebox{.75\linewidth}{!}{\begin{minipage}{\linewidth}
+\resizebox{.72\linewidth}{!}{\begin{minipage}{\linewidth}
 \begin{minipage}[c]{.51\linewidth}\centering\input{en/scaling}\end{minipage}\hfill
 \begin{minipage}[c]{.47\linewidth}\centering\small
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrr@{}}
