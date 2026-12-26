@@ -1,4 +1,4 @@
-\subsection{Sensitivity to supervision and evaluation criteria}\label{sec:label}
+\subsection{Supervision ablations and evaluation sensitivity}\label{sec:label}
 \lead{First-choice supervision.} Chess-3 learns from three million first-choice labels. We compare the two checkpoints evaluated on the same 500 validation positions. Agreement rose from 28.8\% at step 15,625 to 34.2\% at step 46,875 (Figure~\ref{fig:train}).
 
 \begin{figure}[H]\centering
@@ -32,3 +32,24 @@ Of the 500 positions, 30 have another candidate tied with the first move and 21 
 \end{figure}
 
 After greedy decoding chose 46.Nd7, Black's rook moved from f6 to f3 with mate. Full-move scoring chose 46.a4, keeping the e5-knight ready to capture the rook on f3. Enumerating Black's replies confirms that 46.a4 prevents every immediate mate, although post-game analysis still gives White $-967$~cp. The totals by origin in Figure~\ref{fig:case} cannot recover the first-token probabilities used by greedy decoding or establish that White can draw. The same piece-selection bias also turns balanced positions into immediate losses: in test position 2,966 ($-24$~cp), greedy decoding moves the four-move knight (\uci{Ne5}) into forced mate in two (\uci{Qxf2+ Kh1 Qxh2\#}), whereas full-move scoring selects the single-move pawn push (\uci{e4}) and holds equality.
+
+\subsection{From fast intuition to shallow search (System~1 $\to$ System~2)}\label{sec:sys2}
+Single-pass intuition still leaves long-horizon gaps: in 86 of its 158 draws against SFT1, \SFT{} finished at least three material points ahead \citep{release}. We evaluate the two-stage extensions from Section~\ref{sec:sys2method}.
+
+\lead{Offline audit of the frozen-backbone value head.} On the 5,000 test positions, the two-layer MLP value head trained on frozen \SFT{} hidden states achieves 0.0829 win-probability MAE and 1.47\% ECE, with tactical sign accuracy of 92.77\%, 94.50\%, 96.31\% and 97.58\% for $|c|\ge 100/150/300/500$~cp. Cutting the $|c|\ge 300$~cp sign error from $\sim$20\% in our early 0.8B model down to 3.69\% removes the valuation bottleneck that previously caused shallow search to collapse.
+
+\lead{Staged game and puzzle performance.} Table~\ref{tab:sys2} summarizes both stages against matched Stockfish 17.1 (100 reversed-color games per level) and the 1,000 hardest puzzles in the release. Stage~1 (zero-cost rule safety) raises full 5,004-puzzle solve rate from 63.13\% to 63.83\% (+0.70~pp) and lifts 1600-level (0.1~s) score from 61.0\% to 65.5\% (95\% CI $[-7.5,16.0]$, cutting stalemates from 4 to 0), before saturating at 1900 (45.0\% to 45.5\%). Stage~2 delivers a step-change: batched 2-ply Alpha-Beta (0.80~s/move) and 16-node PUCT MCTS (1.52~s/move) beat 0-ply \SFT{} by 80.0\% and 81.0\% in 100 reversed-color games. On Stockfish 17.1 (0.2~s/move), MCTS-16 gains +21.5, +30.0 and +25.0~pp at 1700, 1900 and 2100, and raises solve rate on the 1,000 hardest puzzles from 15.9\% to 23.8\% (+49.7\% relative).
+
+\begin{table}[H]\centering
+\caption{Two-stage extensions over frozen \SFT{} weights. Engine matches are 100 reversed-color games against Stockfish 17.1; hard puzzles are the 1,000 most difficult items in the release.}\label{tab:sys2}
+\tighttable
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+Inference policy & Latency & vs.\ 0-ply & 1900 (0.1s) & 1700 (0.2s) & 1900 (0.2s) & 2100 (0.2s) & Hard puz.\\\midrule
+0-ply full-move & 0.12 s & 50.0\% & 45.0\% & 61.0\% & 35.0\% & 34.5\% & 15.9\%\\
++ Rule safety & 0.12 s & --- & 45.5\% & --- & --- & --- & ---\\
++ Batched 2-ply AB & 0.80 s & 80.0\% & 59.0\% & --- & --- & --- & ---\\
++ PUCT MCTS-16 & 1.52 s & \mainmodel{81.0\%} & \mainmodel{63.5\%} & \mainmodel{82.5\%} & \mainmodel{65.0\%} & \mainmodel{59.5\%} & \mainmodel{23.8\%}\\
+\bottomrule
+\end{tabular*}
+\end{table}

@@ -21,6 +21,13 @@ Greedy decoding chooses the most likely next token at each step. Once it commits
 \textbf{4}\quad Return the legal move $\widehat m$ with the highest score.\par\smallskip\hrule
 \end{minipage}\end{center}
 
+\subsection{Lightweight extensions: rule safety and shallow search}\label{sec:sys2method}
+Single-pass intuition excels at pattern recognition but lacks explicit lookahead for tactical oversights and endgame draws. We layer two lightweight extensions on top of frozen \SFT{} weights.
+
+\lead{Stage 1: Zero-cost rule-safety harness.} On top of the full-move ranking, we apply deterministic one-ply checks without extra neural forward passes: (1) immediately play any mate in one; (2) filter moves that allow opponent mate in one; and (3) when ahead by at least three material points, avoid moves that trigger immediate threefold repetition or stalemate.
+
+\lead{Stage 2: Frozen-backbone value head and shallow search.} To test whether \SFT{}'s internal representations support structured System~2 search, we freeze all \SFT{} parameters and train a two-layer MLP value head on last-layer, last-token hidden states from 100,000 training positions to predict side-to-move win probability $\hat v(b)\in[0,1]$. Combining policy prior $p_\theta$ with $\hat v$, we evaluate two shallow search schemes: (a) batched 2-ply Alpha-Beta expanding the top $k_1=5$ root moves and top $k_2=3$ replies, and (b) PUCT Monte Carlo tree search (MCTS-$N$) guided by $p_\theta$ and leaf evaluations $\hat v$ over $N$ node expansions.
+
 \subsection{Model configurations}
 \begin{table}[H]\centering
 \caption{ChessLM configurations. ZCY labels follow the training logs pending checkpoint confirmation. Bold marks the main model and underlining marks the other team models, irrespective of rank.}\label{tab:cfg}

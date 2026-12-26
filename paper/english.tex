@@ -10,9 +10,9 @@
 \newcommand{\SFT}{\mainmodel{SFT2}}
 \newcommand{\lead}[1]{\textbf{#1}\enspace}
 \newcommand{\tighttable}{\small\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.16}}
-\title{ChessLM: Multi-Candidate Supervision and\\Full-Move Scoring for Chess}
+\title{ChessLM: From Fast Intuition to Shallow Search via\\Multi-Candidate Distillation and Rule-Guided Decoding}
 \author{Fudan University \quad Pattern Recognition and Machine Learning Course Project}
-\hypersetup{pdftitle={ChessLM: Multi-Candidate Supervision and Full-Move Scoring for Chess},pdfauthor={}}
+\hypersetup{pdftitle={ChessLM: From Fast Intuition to Shallow Search via Multi-Candidate Distillation and Rule-Guided Decoding},pdfauthor={}}
 \begin{document}
 \maketitle
 \lhead{\small Fudan University \quad Pattern Recognition and Machine Learning \quad Fall 2026}
@@ -26,7 +26,7 @@
 \fi
 
 \begin{abstract}
-Several chess moves can receive nearly identical engine evaluations, yet an autoregressive language model typically learns from a single response and commits to a move one token at a time. We study how to use candidate moves at both stages. We fine-tune Qwen3.5-2B by sampling one of up to five moves according to their engine scores. At inference, we select the legal move with the highest joint probability. The model trained on the expanded dataset, \SFT{}, scored 75.5\% of the available points in 400 games against SFT1. With \SFT{} weights fixed, full-move scoring increased agreement with the engine's first choice from 43.52\% to 46.38\% on 5,000 test positions. Of the 143 net additional matches, 117 came from moving a different piece and only two from correcting invalid outputs. Full-move scoring thus improves the choice among legal moves even when greedy decoding almost always produces a legal response.
+Emulating tree search in chess via long natural-language chain-of-thought (CoT) reasoning is slow, truncation-prone and brittle. We study a three-stage alternative: offline multi-candidate distillation for fast System~1 intuition, a minimal rule-based decoding harness, and shallow structured System~2 search over frozen representations. Fine-tuning Qwen3.5-2B on up to five Stockfish candidates weighted by score gaps yields \SFT{}, which scores 75.5\% in 400 games against SFT1. At inference, scoring every complete legal move via a shared prompt cache raises top-1 agreement on 5,000 test positions from 43.52\% to 46.38\% (117 of 143 net gains come from selecting a different piece and only two from fixing invalid outputs), lowers objective win-probability loss $\Delta v$ from 3.73 to 3.25~pp, and outperforms DeepSeek-V4-Flash/Pro CoT baselines in objective move quality while running 715--1,230$\times$ faster (0.12~s/move). Finally, training a lightweight two-layer MLP value head on frozen \SFT{} hidden states achieves 1.47\% ECE and 96.31\% tactical sign accuracy; paired with batched 2-ply Alpha-Beta or 16-node PUCT MCTS, it beats 0-ply \SFT{} by 80.0\% and 81.0\% and lifts the score against Stockfish 17.1 (2100, 0.2~s/move) from 34.5\% to 59.5\%.
 \end{abstract}
 
 \section{Introduction}
@@ -36,13 +36,13 @@ Offline engine distillation is a practical way to train this intuition. Compared
 
 A second loss arises at inference when retaining a standard subword vocabulary, which splits each move into multiple tokens. In Figure~\ref{fig:case}, White can move the e5-knight to seven squares or push the a3-pawn to one. Greedy decoding must commit to the origin square first, summing probability across all knight branches and selecting 46.Nd7 (allowing mate in one) over 46.a4, even when 46.a4 has higher joint probability than any individual knight move. Both moves are legal, so a legality check alone misses this piece-selection bias. Because chess rules already supply an exact, millisecond-level legal-move generator, a lightweight harness that scores every legal response's joint probability in one shared-prefix pass removes this bias without search or reasoning tokens.
 
-Unlike Allie, which adds move tokens to the vocabulary \citep{allie}, or DiffuSearch, which predicts future positions \citep{diff}, we retain the original tokenizer and predict only the current move in a single forward pass, treating a complete move as the shared unit of decision across training and inference. We refer to our five configurations as ChessLM, focusing on our largest supervised run \SFT{}, and address three questions.
+Unlike Allie, which adds move tokens to the vocabulary \citep{allie}, or DiffuSearch, which predicts future positions \citep{diff}, we retain the original tokenizer and unify training and inference around complete moves, building a progression from fast intuition to shallow search. We refer to our five policy configurations as ChessLM, centered on \SFT{}, and make three contributions.
 
-\lead{How should we use engine scores?} We examine first-choice labels, sampling and ranking across text and single-token representations, and measure the effect of ties on evaluation.
+\lead{Multi-candidate System~1 distillation.} We compare first-choice labels, score-based sampling and pairwise ranking across text and single-token encodings, verify $K=5$ truncation coverage, and use controlled $K=1$ vs.\ $K=5$ ablations and games to expose teacher bias in top-1 agreement.
 
-\lead{When does full-move scoring help?} With weights and inputs fixed, we distinguish invalid outputs, changes of piece and alternative moves by the same piece.
+\lead{Minimal rule harness vs.\ text CoT.} Holding \SFT{} weights fixed, we decompose full-move scoring gains into invalid fixes, piece changes and same-piece changes, and benchmark objective move quality against DeepSeek-V4 CoT on all 5,000 test positions.
 
-\lead{Do the gains carry over to games?} We examine training and decoding separately, reverse colors from matched openings, check for training overlap and analyze individual moves.
+\lead{From fast intuition to shallow search (System~1 $\to$ System~2).} Layering a zero-cost rule-safety harness and a frozen-backbone MLP value head onto \SFT{}, we show how well-calibrated representations overcome the valuation collapse of our 0.8B prototype and unlock large gains via 2-ply Alpha-Beta and 16-node MCTS.
 
 \clearpage
 \input{en/setup}
